@@ -7,6 +7,7 @@ import { DrizzleMilestoneRepository } from '#lib/server/db/repositories/mileston
 import { DrizzleStepRepository } from '#lib/server/db/repositories/step.repository.impl.ts';
 import { DrizzleGoalLogRepository } from '#lib/server/db/repositories/goal-log.repository.impl.ts';
 import { DrizzleReminderRepository } from '#lib/server/db/repositories/reminder.repository.impl.ts';
+import { DrizzleGoalMemberRepository } from '#lib/server/db/repositories/goal-member.repository.impl.ts';
 import { GetDashboardUseCase } from '#lib/server/application/goal/get-dashboard.usecase.ts';
 import { CreateGoalUseCase } from '#lib/server/application/goal/create-goal.usecase.ts';
 import { SendReminderEmailUseCase } from '#lib/server/application/reminder/send-reminder-email.usecase.ts';
@@ -18,6 +19,7 @@ const milestoneRepo = new DrizzleMilestoneRepository();
 const stepRepo = new DrizzleStepRepository();
 const goalLogRepo = new DrizzleGoalLogRepository();
 const reminderRepo = new DrizzleReminderRepository();
+const goalMemberRepo = new DrizzleGoalMemberRepository();
 
 export const container = {
 	authRepo,
@@ -30,6 +32,7 @@ export const container = {
 	stepRepo,
 	goalLogRepo,
 	reminderRepo,
+	goalMemberRepo,
 	createGoalUseCase: new CreateGoalUseCase(goalRepo),
 	getDashboardUseCase: new GetDashboardUseCase(goalRepo),
 	sendReminderEmailUseCase: new SendReminderEmailUseCase(goalRepo, milestoneRepo, reminderRepo),

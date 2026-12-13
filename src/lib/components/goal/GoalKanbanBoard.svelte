@@ -141,7 +141,9 @@
 								draggedGoal?.id === item.id || movingId === item.id ? 'opacity-50' : ''
 							]}
 						>
-							<Card.Root class="gap-2.5 pt-3.5 pb-0 shadow-xs">
+							<Card.Root
+								class="relative gap-2.5 pt-3.5 pb-0 shadow-xs transition-shadow hover:shadow-md"
+							>
 								<Card.Header class="space-y-1.5 px-3.5 py-0">
 									<div class="flex flex-wrap items-center justify-between gap-1.5">
 										<div class="flex flex-wrap items-center gap-1.5">
@@ -158,14 +160,17 @@
 										{/if}
 									</div>
 									<Card.Title class="text-sm leading-snug font-semibold">
-										<a href={resolve('/(app)/goals/[id]', { id: item.id })} class="hover:underline">
+										<a
+											href={resolve('/(app)/goals/[id]', { id: item.id })}
+											class="after:absolute after:inset-0 after:z-0 hover:underline"
+										>
 											{item.title}
 										</a>
 									</Card.Title>
 								</Card.Header>
 
 								<Card.Footer
-									class="grid grid-cols-2 gap-2 border-t px-3.5 pb-3 sm:flex sm:flex-wrap [.border-t]:pt-2.5"
+									class="relative z-10 grid grid-cols-2 gap-2 border-t px-3.5 pb-3 sm:flex sm:flex-wrap [.border-t]:pt-2.5"
 								>
 									{#if col.key !== 'completed'}
 										<form

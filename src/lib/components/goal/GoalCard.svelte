@@ -18,7 +18,9 @@
 	};
 </script>
 
-<Card.Root class="flex flex-col justify-between gap-3 pt-4 pb-0 transition-shadow hover:shadow-md">
+<Card.Root
+	class="relative flex flex-col justify-between gap-3 pt-4 pb-0 transition-shadow hover:shadow-md"
+>
 	<Card.Header class="space-y-2.5 px-4">
 		<div class="flex flex-wrap items-start justify-between gap-2">
 			<div class="flex flex-wrap items-center gap-1.5">
@@ -39,7 +41,10 @@
 		</div>
 
 		<Card.Title class="text-base leading-snug font-semibold">
-			<a href={resolve('/(app)/goals/[id]', { id: goal.id })} class="hover:underline">
+			<a
+				href={resolve('/(app)/goals/[id]', { id: goal.id })}
+				class="after:absolute after:inset-0 after:z-0 hover:underline"
+			>
 				{goal.title}
 			</a>
 		</Card.Title>
@@ -59,7 +64,7 @@
 	{/if}
 
 	<Card.Footer
-		class="flex flex-wrap items-center justify-between gap-2 border-t px-4 pb-3 [.border-t]:pt-3"
+		class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t px-4 pb-3 [.border-t]:pt-3"
 	>
 		<div class="flex flex-wrap items-center gap-2">
 			{#if goal.status === 'active'}

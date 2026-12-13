@@ -1,11 +1,85 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import Lenis from 'lenis';
 	import { resolve } from '$app/paths';
-	import { ArrowRight, CircleCheck, Gauge, Layers3, Menu, Target, X } from '@lucide/svelte';
+	import {
+		ArrowRight,
+		BookOpen,
+		CalendarPlus,
+		CircleCheck,
+		Gauge,
+		Kanban,
+		Mail,
+		Menu,
+		Target,
+		Users,
+		X
+	} from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 
 	let menuOpen = $state(false);
 	let activeFaq = $state<number | null>(0);
+	let previewReady = $state(false);
+	let now = $state(new Date());
+	let lenis: Lenis | null = null;
+
+	let focusTasks = $state([
+		{ id: 1, label: 'Baca 20 halaman', done: true },
+		{ id: 2, label: 'Review rencana mingguan', done: true },
+		{ id: 3, label: 'Latihan 30 menit', done: false }
+	]);
+
+	let formattedDate = $derived(
+		now.toLocaleDateString('id-ID', {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric'
+		})
+	);
+
+	let greeting = $derived.by(() => {
+		const hour = now.getHours();
+		if (hour < 11) return 'Selamat pagi';
+		if (hour < 15) return 'Selamat siang';
+		if (hour < 19) return 'Selamat sore';
+		return 'Selamat malam';
+	});
+
+	let doneFocusCount = $derived(focusTasks.filter((t) => t.done).length);
+	let overallProgress = $derived(52 + doneFocusCount * 11);
+
+	onMount(() => {
+		const timer = setInterval(() => {
+			now = new Date();
+		}, 60_000);
+
+		const rafIdRef = { id: 0 };
+		lenis = new Lenis({ duration: 0.65, wheelMultiplier: 1.15, smoothWheel: true });
+		function raf(time: number) {
+			lenis?.raf(time);
+			rafIdRef.id = requestAnimationFrame(raf);
+		}
+		rafIdRef.id = requestAnimationFrame(raf);
+
+		requestAnimationFrame(() => {
+			previewReady = true;
+		});
+
+		return () => {
+			clearInterval(timer);
+			cancelAnimationFrame(rafIdRef.id);
+			lenis?.destroy();
+		};
+	});
+
+	function scrollToSection(e: MouseEvent, selector: string) {
+		if (!lenis) return;
+		e.preventDefault();
+		menuOpen = false;
+		lenis.scrollTo(selector, { offset: -20 });
+	}
 
 	const faqs = [
 		{
@@ -19,16 +93,36 @@
 				'Bisa. Buat ruang tujuan untuk karier, kesehatan, keuangan, atau apa pun yang ingin kamu capai.'
 		},
 		{
+			question: 'Bisakah mengerjakan satu target bareng teman?',
+			answer:
+				'Bisa! Kamu bisa mengundang teman lewat email atau membagikan link undangan dari halaman detail target agar kalian bisa menyelesaikan milestone bersama.'
+		},
+		{
 			question: 'Apakah data tujuan saya aman?',
 			answer:
-				'Setiap akun memiliki ruang pribadi, sehingga progres dan tujuanmu hanya dapat diakses olehmu.'
+				'Setiap akun memiliki ruang pribadi, dan hanya target yang kamu bagikan yang bisa diakses oleh teman yang kamu undang.'
 		}
 	];
 
 	const previewGoals = [
-		{ name: 'Bangun rutinitas sehat', progress: '82%', detail: '8 dari 10 kebiasaan selesai' },
-		{ name: 'Pelajari skill baru', progress: '54%', detail: '6 dari 12 milestone selesai' },
-		{ name: 'Dana liburan', progress: '41%', detail: 'Rp4,1 jt dari Rp10 jt' }
+		{
+			name: 'Bangun rutinitas sehat',
+			progress: '82%',
+			detail: '8 dari 10 kebiasaan selesai',
+			shared: null
+		},
+		{
+			name: 'Pelajari skill baru',
+			progress: '64%',
+			detail: '8 dari 12 milestone selesai',
+			shared: 'Shared · 2 orang'
+		},
+		{
+			name: 'Dana liburan',
+			progress: '41%',
+			detail: 'Rp4,1 jt dari Rp10 jt',
+			shared: null
+		}
 	];
 
 	const steps = [
@@ -72,9 +166,27 @@
 			</a>
 
 			<nav class="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
-				<a class="transition-colors hover:text-foreground" href="#cara-kerja">Cara kerja</a>
-				<a class="transition-colors hover:text-foreground" href="#fitur">Fitur</a>
-				<a class="transition-colors hover:text-foreground" href="#faq">FAQ</a>
+				<a
+					class="transition-colors hover:text-foreground"
+					href="#cara-kerja"
+					onclick={(e) => scrollToSection(e, '#cara-kerja')}
+				>
+					Cara kerja
+				</a>
+				<a
+					class="transition-colors hover:text-foreground"
+					href="#fitur"
+					onclick={(e) => scrollToSection(e, '#fitur')}
+				>
+					Fitur
+				</a>
+				<a
+					class="transition-colors hover:text-foreground"
+					href="#faq"
+					onclick={(e) => scrollToSection(e, '#faq')}
+				>
+					FAQ
+				</a>
 			</nav>
 
 			<div class="hidden items-center gap-3 md:flex">
@@ -148,8 +260,8 @@
 			</h1>
 
 			<p class="mx-auto mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-				Susun tujuanmu, pecah menjadi aksi yang jelas, dan lihat progres yang membuatmu terus
-				bergerak maju.
+				Susun tujuanmu, pecah menjadi aksi yang jelas, undang teman berkolaborasi, dan pantau
+				progres yang membuatmu terus bergerak maju.
 			</p>
 
 			<div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -171,63 +283,88 @@
 			>
 				<div class="overflow-hidden rounded-xl border border-border bg-muted/25">
 					<div class="flex h-11 items-center justify-between border-b bg-background px-4 sm:px-5">
-						<div class="flex items-center gap-2 text-xs font-semibold">
-							<span class="size-5 rounded-md bg-foreground"></span>
-							Goals Tracker
+						<div class="flex items-center gap-3">
+							<div class="hidden items-center gap-1.5 sm:flex" aria-hidden="true">
+								<span class="size-2.5 rounded-full bg-rose-400/80"></span>
+								<span class="size-2.5 rounded-full bg-amber-400/80"></span>
+								<span class="size-2.5 rounded-full bg-emerald-400/80"></span>
+							</div>
+							<div class="flex items-center gap-2 text-xs font-semibold">
+								<span
+									class="flex size-5 items-center justify-center rounded-md bg-primary text-primary-foreground"
+								>
+									<Target size={11} />
+								</span>
+								Goals Tracker
+							</div>
 						</div>
 						<div class="hidden items-center gap-3 text-[11px] text-muted-foreground sm:flex">
-							<span>Dashboard</span>
-							<span>My goals</span>
-							<span>Settings</span>
-							<span class="size-6 rounded-full bg-muted"></span>
+							<span class="font-medium text-foreground">Dashboard</span>
+							<span>Kolaborasi</span>
+							<span>Pengingat</span>
+							<span class="size-6 rounded-full bg-primary/15"></span>
 						</div>
-						<span class="size-6 rounded-full bg-muted sm:hidden"></span>
+						<span class="size-6 rounded-full bg-primary/15 sm:hidden"></span>
 					</div>
 
 					<div class="grid gap-5 p-5 sm:grid-cols-[1fr_1.6fr] sm:p-8">
-						<div class="space-y-5 text-left">
+						<div class="space-y-4 text-left">
 							<div>
-								<p class="text-xs text-muted-foreground">Senin, 12 Mei 2025</p>
-								<h2 class="mt-1 text-xl font-semibold tracking-tight">Selamat pagi, Raka</h2>
+								<p class="text-xs text-muted-foreground capitalize">{formattedDate}</p>
+								<h2 class="mt-1 text-xl font-semibold tracking-tight">{greeting}, Raka</h2>
 							</div>
 
-							<div class="rounded-xl border bg-background p-4">
+							<div class="rounded-xl border bg-background p-4 shadow-xs">
 								<div class="flex items-center justify-between">
 									<span class="text-xs font-medium">Progress keseluruhan</span>
-									<Gauge size={15} class="text-muted-foreground" />
+									<Gauge size={15} class="text-primary" />
 								</div>
-								<div class="mt-4 flex items-end justify-between">
-									<span class="text-3xl font-semibold tracking-tight">68%</span>
-									<span class="text-xs text-muted-foreground">+12% bulan ini</span>
+								<div class="mt-3 flex items-end justify-between">
+									<span class="text-3xl font-semibold tracking-tight tabular-nums">
+										{previewReady ? overallProgress : 0}%
+									</span>
+									<span class="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+										+12% bulan ini
+									</span>
 								</div>
-								<div class="mt-3 h-2 rounded-full bg-muted">
-									<div class="h-2 w-[68%] rounded-full bg-foreground"></div>
+								<div class="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+									<div
+										class="h-2 rounded-full bg-primary transition-all duration-700 ease-out"
+										style={`width: ${previewReady ? overallProgress : 0}%`}
+									></div>
 								</div>
 							</div>
 
-							<div class="rounded-xl border bg-background p-4">
+							<div class="rounded-xl border bg-background p-4 shadow-xs">
 								<div class="flex items-center justify-between">
 									<span class="text-xs font-medium">Fokus hari ini</span>
-									<span class="text-[11px] text-muted-foreground">2 dari 3 selesai</span>
+									<span class="text-[11px] text-muted-foreground">
+										{doneFocusCount} dari {focusTasks.length} selesai
+									</span>
 								</div>
-								<div class="mt-3 space-y-3 text-xs">
-									<div class="flex items-center gap-2">
-										<CircleCheck size={15} />
-										<span class="text-muted-foreground line-through">Baca 20 halaman</span>
-									</div>
-									<div class="flex items-center gap-2">
-										<CircleCheck size={15} />
-										<span class="text-muted-foreground line-through">Review rencana mingguan</span>
-									</div>
-									<div class="flex items-center gap-2">
-										<span class="size-[15px] rounded-full border"></span>
-										<span>Latihan 30 menit</span>
-									</div>
+								<div class="mt-3 space-y-2.5 text-xs">
+									{#each focusTasks as task (task.id)}
+										<button
+											type="button"
+											onclick={() => (task.done = !task.done)}
+											class="flex w-full items-center gap-2 rounded-md py-0.5 text-left transition-colors hover:text-foreground"
+										>
+											{#if task.done}
+												<CircleCheck size={15} class="shrink-0 text-primary" />
+												<span class="text-muted-foreground line-through">{task.label}</span>
+											{:else}
+												<span
+													class="size-[15px] shrink-0 rounded-full border border-muted-foreground/50"
+												></span>
+												<span>{task.label}</span>
+											{/if}
+										</button>
+									{/each}
 								</div>
 							</div>
 						</div>
 
-						<div class="rounded-xl border bg-background p-4 text-left sm:p-5">
+						<div class="rounded-xl border bg-background p-4 text-left shadow-xs sm:p-5">
 							<div class="flex items-center justify-between">
 								<div>
 									<p class="text-xs text-muted-foreground">Tujuan aktif</p>
@@ -238,17 +375,28 @@
 								</span>
 							</div>
 
-							<div class="mt-5 space-y-4">
-								{#each previewGoals as goal (goal.name)}
-									<div class="rounded-lg border p-3">
-										<div class="flex justify-between text-xs">
-											<span class="font-medium">{goal.name}</span>
-											<span class="text-muted-foreground">{goal.progress}</span>
+							<div class="mt-5 space-y-3.5">
+								{#each previewGoals as goal, idx (goal.name)}
+									<div class="rounded-lg border p-3 transition-colors hover:border-primary/40">
+										<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+											<div class="flex items-center gap-2">
+												<span class="font-medium">{goal.name}</span>
+												{#if goal.shared}
+													<span
+														class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary"
+													>
+														{goal.shared}
+													</span>
+												{/if}
+											</div>
+											<span class="font-medium text-muted-foreground tabular-nums">
+												{goal.progress}
+											</span>
 										</div>
-										<div class="mt-2 h-1.5 rounded-full bg-muted">
+										<div class="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
 											<div
-												class="h-1.5 rounded-full bg-foreground"
-												style={`width: ${goal.progress}`}
+												class="h-1.5 rounded-full bg-primary transition-all duration-1000 ease-out"
+												style={`width: ${previewReady ? goal.progress : '0%'}; transition-delay: ${idx * 150}ms`}
 											></div>
 										</div>
 										<p class="mt-2 text-[11px] text-muted-foreground">{goal.detail}</p>
@@ -270,16 +418,17 @@
 				</h2>
 			</div>
 
-			<div class="mt-12 grid gap-4 md:grid-cols-3">
+			<div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				<div class="rounded-2xl border bg-card p-6">
 					<div
 						class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
 					>
 						<Target size={19} />
 					</div>
-					<h3 class="mt-5 font-semibold">Tujuan yang jelas</h3>
+					<h3 class="mt-5 font-semibold">Milestone & Langkah Terarah</h3>
 					<p class="mt-2 text-sm leading-6 text-muted-foreground">
-						Ubah keinginan yang abstrak menjadi tujuan yang bisa kamu lihat dan ukur.
+						Pecah target besar menjadi milestone kecil dengan checklist langkah dan progress bar
+						otomatis.
 					</p>
 				</div>
 
@@ -287,11 +436,12 @@
 					<div
 						class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
 					>
-						<Layers3 size={19} />
+						<Users size={19} />
 					</div>
-					<h3 class="mt-5 font-semibold">Langkah yang terarah</h3>
+					<h3 class="mt-5 font-semibold">Kolaborasi Bareng Teman</h3>
 					<p class="mt-2 text-sm leading-6 text-muted-foreground">
-						Pecah tujuan besar menjadi milestone kecil yang terasa mudah dilakukan.
+						Undang teman lewat email atau link undangan untuk mengerjakan dan menyelesaikan target
+						bersama.
 					</p>
 				</div>
 
@@ -299,11 +449,51 @@
 					<div
 						class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
 					>
-						<Gauge size={19} />
+						<Kanban size={19} />
 					</div>
-					<h3 class="mt-5 font-semibold">Progres yang terlihat</h3>
+					<h3 class="mt-5 font-semibold">Kanban & Grid Dashboard</h3>
 					<p class="mt-2 text-sm leading-6 text-muted-foreground">
-						Pantau perkembanganmu dan rayakan setiap kemajuan, sekecil apa pun.
+						Pantau semua target dengan cepat, cari berdasarkan kategori, dan geser kartu antar kolom
+						status.
+					</p>
+				</div>
+
+				<div class="rounded-2xl border bg-card p-6">
+					<div
+						class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
+					>
+						<BookOpen size={19} />
+					</div>
+					<h3 class="mt-5 font-semibold">Jurnal Progres Harian</h3>
+					<p class="mt-2 text-sm leading-6 text-muted-foreground">
+						Catat perkembangan, hambatan, dan langkah berikutnya agar setiap target selalu
+						terevaluasi.
+					</p>
+				</div>
+
+				<div class="rounded-2xl border bg-card p-6">
+					<div
+						class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
+					>
+						<Mail size={19} />
+					</div>
+					<h3 class="mt-5 font-semibold">Pengingat Asisten Pribadi</h3>
+					<p class="mt-2 text-sm leading-6 text-muted-foreground">
+						Kirim ringkasan milestone, langkah tersisa, dan hitung mundur tenggat langsung ke
+						emailmu.
+					</p>
+				</div>
+
+				<div class="rounded-2xl border bg-card p-6">
+					<div
+						class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
+					>
+						<CalendarPlus size={19} />
+					</div>
+					<h3 class="mt-5 font-semibold">Sinkronisasi Google Calendar</h3>
+					<p class="mt-2 text-sm leading-6 text-muted-foreground">
+						Tambahkan tenggat target dan milestone ke Google Calendar atau unduh file .ics dalam
+						satu klik.
 					</p>
 				</div>
 			</div>

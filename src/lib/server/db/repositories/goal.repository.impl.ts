@@ -1,6 +1,6 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, or } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
-import { goal } from '#lib/server/db/goals.schema.ts';
+import { goal, goalMember, milestone } from '#lib/server/db/goals.schema.ts';
 import { NotFoundError } from '#lib/server/domain/goal/goal.errors.ts';
 import type {
 	CreateGoalInput,
@@ -10,37 +10,57 @@ import type {
 import type { Goal, GoalDetails, GoalStatus } from '#lib/server/domain/goal/goal.entity.ts';
 
 export class DrizzleGoalRepository implements GoalRepository {
+	private async getSharedGoalIds(userId: string): Promise<string[]> {
+		const rows = await db
+			.select({ goalId: goalMember.goalId })
+			.from(goalMember)
+			.where(eq(goalMember.userId, userId));
+		return rows.map((r) => r.goalId);
+	}
+
 	async findByIdForUser(id: string, userId: string): Promise<Goal | null> {
-		const [row] = await db
+		const [owned] = await db
 			.select()
 			.from(goal)
 			.where(and(eq(goal.id, id), eq(goal.userId, userId)))
 			.limit(1);
-		return row ?? null;
+		if (owned) return owned;
+
+		const [membership] = await db
+			.select({ goalId: goalMember.goalId })
+			.from(goalMember)
+			.where(and(eq(goalMember.goalId, id), eq(goalMember.userId, userId)))
+			.limit(1);
+		if (!membership) return null;
+
+		const [shared] = await db.select().from(goal).where(eq(goal.id, id)).limit(1);
+		return shared ?? null;
+	}
+
+	private async listByStatusForUser(userId: string, status: GoalStatus): Promise<Goal[]> {
+		const sharedIds = await this.getSharedGoalIds(userId);
+		const accessFilter =
+			sharedIds.length > 0
+				? or(eq(goal.userId, userId), inArray(goal.id, sharedIds))
+				: eq(goal.userId, userId);
+
+		return db
+			.select()
+			.from(goal)
+			.where(and(accessFilter, eq(goal.status, status)))
+			.orderBy(desc(goal.updatedAt));
 	}
 
 	async listActiveByUser(userId: string): Promise<Goal[]> {
-		return db
-			.select()
-			.from(goal)
-			.where(and(eq(goal.userId, userId), eq(goal.status, 'active')))
-			.orderBy(desc(goal.createdAt));
+		return this.listByStatusForUser(userId, 'active');
 	}
 
 	async listArchivedByUser(userId: string): Promise<Goal[]> {
-		return db
-			.select()
-			.from(goal)
-			.where(and(eq(goal.userId, userId), eq(goal.status, 'archived')))
-			.orderBy(desc(goal.updatedAt));
+		return this.listByStatusForUser(userId, 'archived');
 	}
 
 	async listCompletedByUser(userId: string): Promise<Goal[]> {
-		return db
-			.select()
-			.from(goal)
-			.where(and(eq(goal.userId, userId), eq(goal.status, 'completed')))
-			.orderBy(desc(goal.updatedAt));
+		return this.listByStatusForUser(userId, 'completed');
 	}
 
 	async create(input: CreateGoalInput): Promise<Goal> {
@@ -88,19 +108,20 @@ export class DrizzleGoalRepository implements GoalRepository {
 	async delete(id: string, userId: string): Promise<void> {
 		await db.delete(goal).where(and(eq(goal.id, id), eq(goal.userId, userId)));
 	}
+
 	async findByIdWithDetailsForUser(id: string, userId: string): Promise<GoalDetails | null> {
-		const row = await db.query.goal.findFirst({
-			where: and(eq(goal.id, id), eq(goal.userId, userId)),
-			with: {
-				milestones: {
-					with: {
-						steps: true
-					},
-					orderBy: (milestone, { desc }) => [desc(milestone.sortOrder)]
-				}
-			}
-		});
-		if (!row) return null;
-		return row;
+		const found = await this.findByIdForUser(id, userId);
+		if (!found) return null;
+
+		const milestones = await db
+			.select()
+			.from(milestone)
+			.where(eq(milestone.goalId, found.id))
+			.orderBy(asc(milestone.sortOrder), asc(milestone.createdAt));
+
+		return {
+			...found,
+			milestones
+		};
 	}
 }

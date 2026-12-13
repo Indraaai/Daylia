@@ -22,6 +22,7 @@
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import CreateMilestoneDialog from '#lib/components/goal/CreateMilestoneDialog.svelte';
 	import EditGoalDialog from '#lib/components/goal/EditGoalDialog.svelte';
+	import GoalMembersSection from '#lib/components/goal/GoalMembersSection.svelte';
 	import GoogleCalendarButton from '#lib/components/goal/GoogleCalendarButton.svelte';
 	import GoalLogSection from '#lib/components/goal/GoalLogSection.svelte';
 	import GoalReminderSection from '#lib/components/goal/GoalReminderSection.svelte';
@@ -129,6 +130,8 @@
 			/>
 		</Card.Footer>
 	</Card.Root>
+
+	<GoalMembersSection members={data.members} isOwner={data.isOwner} />
 
 	<div class="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 sm:inline-flex">
 		<Button

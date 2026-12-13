@@ -26,10 +26,11 @@ export const load: PageServerLoad = async ({ locals }) => {
 		redirect(303, '/login');
 	}
 
-	const [activeGoals, completedGoals, archivedGoals] = await Promise.all([
+	const [activeGoals, completedGoals, archivedGoals, pendingInvites] = await Promise.all([
 		container.getDashboardUseCase.execute(locals.user.id),
 		container.goalRepo.listCompletedByUser(locals.user.id),
-		container.goalRepo.listArchivedByUser(locals.user.id)
+		container.goalRepo.listArchivedByUser(locals.user.id),
+		container.goalMemberRepo.listPendingInvitesByEmail(locals.user.email)
 	]);
 
 	const today = new Date();
@@ -70,7 +71,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 		activeGoals,
 		completedGoals,
 		archivedGoals,
-		focusGoals
+		focusGoals,
+		pendingInvites
 	};
 };
 
@@ -130,5 +132,25 @@ export const actions = {
 
 		await container.goalRepo.delete(id, locals.user.id);
 		return { success: true, action: 'delete' as const };
+	},
+
+	acceptInvite: async ({ request, locals }) => {
+		if (!locals.user) redirect(303, '/login');
+		const form = await request.formData();
+		const inviteId = readText(form, 'inviteId');
+		if (!inviteId) return fail(400, { action: 'invite' as const, message: 'Undangan tidak valid' });
+
+		await container.goalMemberRepo.acceptInvite(inviteId, locals.user.id);
+		return { success: true, action: 'acceptInvite' as const };
+	},
+
+	declineInvite: async ({ request, locals }) => {
+		if (!locals.user) redirect(303, '/login');
+		const form = await request.formData();
+		const inviteId = readText(form, 'inviteId');
+		if (!inviteId) return fail(400, { action: 'invite' as const, message: 'Undangan tidak valid' });
+
+		await container.goalMemberRepo.declineInvite(inviteId);
+		return { success: true, action: 'declineInvite' as const };
 	}
 } satisfies Actions;

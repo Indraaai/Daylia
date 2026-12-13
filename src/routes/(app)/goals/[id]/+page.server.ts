@@ -5,6 +5,8 @@ import { createGoalSchema } from '#lib/server/domain/goal/goal.validator.ts';
 import { createStepSchema } from '#lib/server/domain/step/step.validator.ts';
 import { createGoalLogSchema } from '#lib/server/domain/log/goal-log.validator.ts';
 import { createReminderSchema } from '#lib/server/domain/reminder/reminder.validator.ts';
+import { inviteMemberSchema } from '#lib/server/domain/member/goal-member.validator.ts';
+import { sendEmail } from '#lib/server/email/resend.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 function readText(form: FormData, key: string): string {
@@ -27,17 +29,20 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		error(404, 'Target tidak ditemukan');
 	}
 
-	const [milestones, logs, reminders] = await Promise.all([
+	const [milestones, logs, reminders, members] = await Promise.all([
 		container.milestoneRepo.listByGoalWithSteps(goal.id),
 		container.goalLogRepo.listByGoal(goal.id),
-		container.reminderRepo.listByGoal(goal.id, locals.user.id)
+		container.reminderRepo.listByGoal(goal.id, locals.user.id),
+		container.goalMemberRepo.listMembersByGoal(goal.id)
 	]);
 
 	return {
 		goal,
+		isOwner: goal.userId === locals.user.id,
 		milestones,
 		logs,
-		reminders
+		reminders,
+		members
 	};
 };
 
@@ -273,5 +278,62 @@ export const actions = {
 		}
 
 		return { reminderSent: true };
+	},
+
+	inviteMember: async ({ request, params, locals, url }) => {
+		if (!locals.user) redirect(303, '/login');
+
+		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
+		if (!goal || goal.userId !== locals.user.id) {
+			return fail(403, { message: 'Hanya pemilik target yang dapat mengundang teman' });
+		}
+
+		const form = await request.formData();
+		const parsed = inviteMemberSchema.safeParse({ email: readText(form, 'email') });
+		if (!parsed.success) {
+			return fail(400, {
+				message: parsed.error.issues[0]?.message ?? 'Email tidak valid'
+			});
+		}
+
+		if (parsed.data.email.toLowerCase() === locals.user.email.toLowerCase()) {
+			return fail(400, { message: 'Kamu tidak perlu mengundang dirimu sendiri' });
+		}
+
+		const token = crypto.randomUUID();
+		await container.goalMemberRepo.createInvite({
+			goalId: goal.id,
+			email: parsed.data.email,
+			invitedBy: locals.user.id,
+			token
+		});
+
+		const origin = process.env.ORIGIN ?? url.origin;
+		const inviteUrl = `${origin}/invite/${token}`;
+
+		await sendEmail({
+			to: parsed.data.email,
+			subject: `${locals.user.name} mengundangmu berkolaborasi di Goals Tracker`,
+			html: `<p>Halo,</p><p><strong>${locals.user.name}</strong> mengundangmu untuk berkolaborasi pada target: <strong>${goal.title}</strong>.</p><p><a href="${inviteUrl}">Klik di sini untuk bergabung</a></p>`,
+			text: `${locals.user.name} mengundangmu berkolaborasi pada target "${goal.title}". Buka link ini untuk bergabung: ${inviteUrl}`
+		});
+
+		return { inviteUrl };
+	},
+
+	removeMember: async ({ request, params, locals }) => {
+		if (!locals.user) redirect(303, '/login');
+
+		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
+		if (!goal || goal.userId !== locals.user.id) {
+			return fail(403, { message: 'Hanya pemilik target yang dapat mengeluarkan anggota' });
+		}
+
+		const form = await request.formData();
+		const memberUserId = readText(form, 'userId');
+		if (!memberUserId) return fail(400, { message: 'ID anggota tidak valid' });
+
+		await container.goalMemberRepo.removeMember(goal.id, memberUserId);
+		return { success: true };
 	}
 } satisfies Actions;

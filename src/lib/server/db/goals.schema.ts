@@ -20,6 +20,14 @@ export const goalStatusEnum = pgEnum('goal_status', [
 	'cancelled'
 ]);
 
+export const goalMemberRoleEnum = pgEnum('goal_member_role', ['owner', 'member']);
+
+export const goalInviteStatusEnum = pgEnum('goal_invite_status', [
+	'pending',
+	'accepted',
+	'declined'
+]);
+
 // ===== GOAL =====
 export const goal = pgTable(
 	'goal',
@@ -109,12 +117,50 @@ export const reminder = pgTable(
 	(t) => [index('reminder_userId_idx').on(t.userId), index('reminder_active_idx').on(t.isActive)]
 );
 
+// ===== GOAL MEMBER =====
+export const goalMember = pgTable(
+	'goal_member',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		goalId: uuid('goal_id')
+			.notNull()
+			.references(() => goal.id, { onDelete: 'cascade' }),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		role: goalMemberRoleEnum('role').default('member').notNull(),
+		joinedAt: timestamp('joined_at').defaultNow().notNull()
+	},
+	(t) => [index('goalMember_goalId_idx').on(t.goalId), index('goalMember_userId_idx').on(t.userId)]
+);
+
+// ===== GOAL INVITE =====
+export const goalInvite = pgTable(
+	'goal_invite',
+	{
+		id: uuid('id').defaultRandom().primaryKey(),
+		goalId: uuid('goal_id')
+			.notNull()
+			.references(() => goal.id, { onDelete: 'cascade' }),
+		email: text('email').notNull(),
+		invitedBy: text('invited_by')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
+		token: text('token').notNull(),
+		status: goalInviteStatusEnum('status').default('pending').notNull(),
+		createdAt: timestamp('created_at').defaultNow().notNull()
+	},
+	(t) => [index('goalInvite_email_idx').on(t.email), index('goalInvite_token_idx').on(t.token)]
+);
+
 // ===== RELATIONS =====
 export const goalRelations = relations(goal, ({ one, many }) => ({
 	user: one(user, { fields: [goal.userId], references: [user.id] }),
 	milestones: many(milestone),
 	logs: many(goalLog),
-	reminders: many(reminder)
+	reminders: many(reminder),
+	members: many(goalMember),
+	invites: many(goalInvite)
 }));
 
 export const milestoneRelations = relations(milestone, ({ one, many }) => ({

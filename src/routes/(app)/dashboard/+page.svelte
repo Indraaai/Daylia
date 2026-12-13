@@ -11,6 +11,7 @@
 	import GoalCard from '#lib/components/goal/GoalCard.svelte';
 	import GoalKanbanBoard from '#lib/components/goal/GoalKanbanBoard.svelte';
 	import GoalStats from '#lib/components/goal/GoalStats.svelte';
+	import PendingInvitesBanner from '#lib/components/goal/PendingInvitesBanner.svelte';
 	import type { Goal } from '#lib/server/domain/goal/goal.entity.ts';
 	import type { ActionData, PageData } from './$types';
 
@@ -82,6 +83,8 @@
 	{/if}
 
 	<GoalStats activeGoals={data.activeGoals} archivedCount={data.archivedGoals.length} />
+
+	<PendingInvitesBanner invites={data.pendingInvites} />
 
 	<FocusDeadlinesWidget items={data.focusGoals} />
 

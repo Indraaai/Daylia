@@ -4,6 +4,7 @@
 	import { enhance } from '$app/forms';
 	import { LogOut, Target } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import type { LayoutData } from './$types';
 
 	let {
@@ -31,6 +32,7 @@
 			</a>
 
 			<div class="flex items-center gap-2 sm:gap-4">
+				<ThemeToggle />
 				<span class="max-w-[120px] truncate text-sm text-muted-foreground sm:max-w-none">
 					{data.user?.name ?? 'User'}
 				</span>

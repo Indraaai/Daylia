@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { ArrowRight, CircleCheck, Gauge, Layers3, Menu, Target, X } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 
 	let menuOpen = $state(false);
 	let activeFaq = $state<number | null>(0);
@@ -77,6 +78,7 @@
 			</nav>
 
 			<div class="hidden items-center gap-3 md:flex">
+				<ThemeToggle />
 				<Button href={resolve('/(auth)/login')} variant="ghost" size="sm">Masuk</Button>
 				<Button href={resolve('/(auth)/register')} size="sm">Mulai gratis</Button>
 			</div>

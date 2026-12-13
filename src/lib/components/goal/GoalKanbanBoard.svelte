@@ -28,19 +28,44 @@
 			key: 'active' as const,
 			title: 'Aktif',
 			items: activeGoals,
-			dot: 'bg-primary'
+			dot: 'bg-sky-500 dark:bg-sky-400',
+			columnClass: 'border-sky-200/80 bg-sky-50/60 dark:border-sky-900/60 dark:bg-sky-950/25',
+			dragOverClass: 'bg-sky-100/70 ring-2 ring-sky-400/60 dark:bg-sky-900/35',
+			titleClass: 'text-sky-950 dark:text-sky-100',
+			badgeClass:
+				'border-sky-200 bg-sky-100 text-sky-800 dark:border-sky-800 dark:bg-sky-900/60 dark:text-sky-200',
+			cardClass:
+				'border-sky-200/70 border-l-4 border-l-sky-500 dark:border-sky-900/50 dark:border-l-sky-400',
+			emptyClass: 'border-sky-200/80 text-sky-700/70 dark:border-sky-900/60 dark:text-sky-300/70'
 		},
 		{
 			key: 'completed' as const,
 			title: 'Selesai',
 			items: completedGoals,
-			dot: 'bg-emerald-500'
+			dot: 'bg-emerald-500 dark:bg-emerald-400',
+			columnClass:
+				'border-emerald-200/80 bg-emerald-50/60 dark:border-emerald-900/60 dark:bg-emerald-950/25',
+			dragOverClass: 'bg-emerald-100/70 ring-2 ring-emerald-400/60 dark:bg-emerald-900/35',
+			titleClass: 'text-emerald-950 dark:text-emerald-100',
+			badgeClass:
+				'border-emerald-200 bg-emerald-100 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
+			cardClass:
+				'border-emerald-200/70 border-l-4 border-l-emerald-500 dark:border-emerald-900/50 dark:border-l-emerald-400',
+			emptyClass:
+				'border-emerald-200/80 text-emerald-700/70 dark:border-emerald-900/60 dark:text-emerald-300/70'
 		},
 		{
 			key: 'archived' as const,
 			title: 'Diarsipkan',
 			items: archivedGoals,
-			dot: 'bg-muted-foreground/50'
+			dot: 'bg-slate-400 dark:bg-slate-500',
+			columnClass: 'border-slate-200/90 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-900/45',
+			dragOverClass: 'bg-slate-200/70 ring-2 ring-slate-400/60 dark:bg-slate-800/60',
+			titleClass: 'text-slate-700 dark:text-slate-300',
+			badgeClass:
+				'border-slate-300/80 bg-slate-200/80 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300',
+			cardClass: 'border-l-4 border-l-slate-400 opacity-90 dark:border-l-slate-600',
+			emptyClass: 'border-slate-300/80 text-slate-500 dark:border-slate-800 dark:text-slate-400'
 		}
 	]);
 
@@ -109,8 +134,9 @@
 			role="region"
 			aria-label={`Kolom ${col.title}`}
 			class={[
-				'flex flex-col gap-3 rounded-xl border bg-muted/35 p-3.5 transition-colors sm:p-4',
-				dragOverColumn === col.key ? 'bg-primary/5 ring-2 ring-primary/50' : ''
+				'flex flex-col gap-3 rounded-xl border p-3.5 transition-colors sm:p-4',
+				col.columnClass,
+				dragOverColumn === col.key ? col.dragOverClass : ''
 			]}
 			ondragover={(e) => handleDragOver(e, col.key)}
 			ondragleave={() => handleDragLeave(col.key)}
@@ -118,14 +144,14 @@
 		>
 			<div class="flex items-center justify-between">
 				<div class="flex items-center gap-2">
-					<span class={['size-2 rounded-full', col.dot]}></span>
-					<h3 class="text-sm font-semibold">{col.title}</h3>
+					<span class={['size-2.5 rounded-full', col.dot]}></span>
+					<h3 class={['text-sm font-semibold', col.titleClass]}>{col.title}</h3>
 				</div>
-				<Badge variant="secondary">{col.items.length}</Badge>
+				<Badge variant="outline" class={col.badgeClass}>{col.items.length}</Badge>
 			</div>
 
 			{#if col.items.length === 0}
-				<div class="rounded-lg border border-dashed py-8 text-center text-xs text-muted-foreground">
+				<div class={['rounded-lg border border-dashed py-8 text-center text-xs', col.emptyClass]}>
 					{dragOverColumn === col.key ? 'Lepas kartu di sini' : 'Belum ada target'}
 				</div>
 			{:else}
@@ -142,7 +168,10 @@
 							]}
 						>
 							<Card.Root
-								class="relative gap-2.5 pt-3.5 pb-0 shadow-xs transition-shadow hover:shadow-md"
+								class={[
+									'relative gap-2.5 pt-3.5 pb-0 shadow-xs transition-shadow hover:shadow-md',
+									col.cardClass
+								]}
 							>
 								<Card.Header class="space-y-1.5 px-3.5 py-0">
 									<div class="flex flex-wrap items-center justify-between gap-1.5">
@@ -185,7 +214,7 @@
 												type="submit"
 												variant="outline"
 												size="sm"
-												class="h-8 w-full px-2 text-xs sm:h-7 sm:w-auto"
+												class="h-8 w-full px-2 text-xs hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 sm:h-7 sm:w-auto dark:hover:border-emerald-800 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-300"
 											>
 												<CheckCircle2 class="mr-1 size-3" />
 												Selesai
@@ -206,7 +235,7 @@
 												type="submit"
 												variant="outline"
 												size="sm"
-												class="h-8 w-full px-2 text-xs sm:h-7 sm:w-auto"
+												class="h-8 w-full px-2 text-xs hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 sm:h-7 sm:w-auto dark:hover:border-sky-800 dark:hover:bg-sky-950/50 dark:hover:text-sky-300"
 											>
 												<RotateCcw class="mr-1 size-3" />
 												Aktifkan
@@ -227,7 +256,7 @@
 												type="submit"
 												variant="outline"
 												size="sm"
-												class="h-8 w-full px-2 text-xs sm:h-7 sm:w-auto"
+												class="h-8 w-full px-2 text-xs hover:border-slate-300 hover:bg-slate-100 hover:text-slate-800 sm:h-7 sm:w-auto dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
 											>
 												<Archive class="mr-1 size-3" />
 												Arsipkan

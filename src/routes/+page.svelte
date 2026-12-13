@@ -17,6 +17,7 @@
 	} from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import DayliaLogo from '#lib/components/DayliaLogo.svelte';
 
 	let menuOpen = $state(false);
 	let activeFaq = $state<number | null>(0);
@@ -83,7 +84,7 @@
 
 	const faqs = [
 		{
-			question: 'Apakah Goals Tracker gratis digunakan?',
+			question: 'Apakah DAYLIA gratis digunakan?',
 			answer:
 				'Ya. Kamu bisa mulai mengatur tujuan tanpa biaya dan menambahkan target baru kapan saja.'
 		},
@@ -127,25 +128,25 @@
 
 	const steps = [
 		{
-			title: 'Tulis tujuanmu',
-			text: 'Mulai dari satu hal yang paling ingin kamu wujudkan.'
+			title: 'Tetapkan target utama',
+			text: 'Tentukan tujuan spesifik lengkap dengan kategori, motivasi, dan tenggat waktu yang jelas.'
 		},
 		{
-			title: 'Pecah menjadi aksi',
-			text: 'Susun milestone yang realistis dan mudah ditindaklanjuti.'
+			title: 'Pecah menjadi ritme harian',
+			text: 'Susun milestone dan langkah kecil agar progres terasa ringan dan terukur setiap hari.'
 		},
 		{
-			title: 'Lihat dirimu bertumbuh',
-			text: 'Tinjau progres, sesuaikan rencana, dan lanjutkan langkah berikutnya.'
+			title: 'Eksekusi, refleksi & kolaborasi',
+			text: 'Pantau lewat Kanban, catat jurnal harian, terima pengingat email, atau capai bersama teman.'
 		}
 	];
 </script>
 
 <svelte:head>
-	<title>Goals Tracker — Wujudkan tujuan, satu langkah setiap hari</title>
+	<title>DAYLIA — Daily Clarity for Meaningful Goals</title>
 	<meta
 		name="description"
-		content="Goals Tracker membantu kamu mengubah tujuan besar menjadi progres kecil yang konsisten."
+		content="DAYLIA membantu kamu menyusun milestone, berkolaborasi dengan teman, dan menjaga konsistensi eksekusi harian."
 	/>
 </svelte:head>
 
@@ -157,12 +158,8 @@
 	<header class="relative z-20 border-b border-border/60 bg-background/80 backdrop-blur-xl">
 		<div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 lg:px-8">
 			<a href={resolve('/')} class="flex items-center gap-2.5 font-semibold tracking-tight">
-				<span
-					class="flex size-8 items-center justify-center rounded-xl bg-foreground text-background shadow-sm"
-				>
-					<Target size={17} strokeWidth={2.5} />
-				</span>
-				<span>Goals Tracker</span>
+				<DayliaLogo class="size-7" />
+				<span>DAYLIA</span>
 			</a>
 
 			<nav class="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
@@ -250,18 +247,18 @@
 				class="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm"
 			>
 				<span class="size-1.5 rounded-full bg-primary"></span>
-				Rencanakan lebih baik, jalani lebih konsisten
+				DAYLIA · Daily execution, lasting progress
 			</div>
 
 			<h1
 				class="mx-auto max-w-4xl text-4xl leading-[1.08] font-semibold tracking-[-0.045em] sm:text-6xl lg:text-7xl"
 			>
-				Tujuan besar dimulai dari <span class="text-muted-foreground">langkah kecil.</span>
+				Ubah target besar menjadi <span class="text-muted-foreground">ritme harian.</span>
 			</h1>
 
 			<p class="mx-auto mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-				Susun tujuanmu, pecah menjadi aksi yang jelas, undang teman berkolaborasi, dan pantau
-				progres yang membuatmu terus bergerak maju.
+				DAYLIA membantu kamu menyusun milestone, berkolaborasi dengan teman, dan menjaga konsistensi
+				setiap hari tanpa sistem yang rumit.
 			</p>
 
 			<div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -277,7 +274,7 @@
 			<p class="mt-4 text-xs text-muted-foreground">Gratis untuk memulai · Tanpa kartu kredit</p>
 		</section>
 
-		<section class="mx-auto max-w-5xl px-5 lg:px-8" aria-label="Preview Goals Tracker">
+		<section class="mx-auto max-w-5xl px-5 lg:px-8" aria-label="Preview DAYLIA">
 			<div
 				class="rounded-2xl border border-border/80 bg-card p-2 shadow-2xl shadow-black/[0.08] sm:p-3"
 			>
@@ -290,12 +287,8 @@
 								<span class="size-2.5 rounded-full bg-emerald-400/80"></span>
 							</div>
 							<div class="flex items-center gap-2 text-xs font-semibold">
-								<span
-									class="flex size-5 items-center justify-center rounded-md bg-primary text-primary-foreground"
-								>
-									<Target size={11} />
-								</span>
-								Goals Tracker
+								<DayliaLogo class="size-4" />
+								DAYLIA
 							</div>
 						</div>
 						<div class="hidden items-center gap-3 text-[11px] text-muted-foreground sm:flex">
@@ -411,10 +404,10 @@
 
 		<section id="fitur" class="mx-auto max-w-6xl px-5 py-24 lg:px-8 lg:py-32">
 			<div class="max-w-xl">
-				<p class="text-sm font-medium text-muted-foreground">Satu tempat untuk semuanya</p>
+				<p class="text-sm font-medium text-primary">Dirancang untuk konsistensi harian</p>
 				<h2 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-					Lebih sedikit menebak.<br />
-					Lebih banyak <span class="text-muted-foreground">melakukan.</span>
+					Fokus pada eksekusi.<br />
+					<span class="text-muted-foreground">Hasil akan mengikuti.</span>
 				</h2>
 			</div>
 
@@ -504,19 +497,19 @@
 				class="mx-auto grid max-w-6xl gap-12 px-5 py-24 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-28"
 			>
 				<div>
-					<p class="text-sm font-medium text-muted-foreground">Cara kerja</p>
+					<p class="text-sm font-medium text-primary">Alur kerja DAYLIA</p>
 					<h2 class="mt-3 max-w-md text-3xl font-semibold tracking-tight sm:text-4xl">
-						Konsistensi terasa mudah saat arahnya jelas.
+						Konsistensi lahir dari kejelasan setiap hari.
 					</h2>
 					<p class="mt-5 max-w-md leading-7 text-muted-foreground">
-						Tidak perlu sistem yang rumit. Cukup mulai dari apa yang ingin kamu capai, lalu biarkan
-						Goals Tracker membantumu tetap pada jalurnya.
+						Tidak perlu sistem yang rumit. Mulai dari satu target yang berarti, lalu biarkan DAYLIA
+						menjaga ritme harianmu tetap terarah.
 					</p>
 					<a
 						href={resolve('/(auth)/register')}
 						class="mt-7 inline-flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
 					>
-						Buat tujuan pertama
+						Mulai di DAYLIA
 						<ArrowRight size={15} />
 					</a>
 				</div>
@@ -571,10 +564,10 @@
 		>
 			<div class="mx-auto max-w-2xl">
 				<h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-					Tujuanmu layak diperjuangkan.
+					Siap membangun ritme harianmu bersama DAYLIA?
 				</h2>
-				<p class="mt-4 text-background/65">
-					Mulai hari ini, satu langkah kecil yang bisa membuat perbedaan besar.
+				<p class="mt-4 text-background/70">
+					Mulai hari ini secara gratis satu langkah terukur setiap hari membawa perubahan besar.
 				</p>
 				<Button
 					href={resolve('/(auth)/register')}
@@ -582,7 +575,7 @@
 					size="lg"
 					class="mt-8 inline-flex items-center gap-2"
 				>
-					Mulai gratis
+					Mulai gratis sekarang
 					<ArrowRight size={16} />
 				</Button>
 			</div>
@@ -594,14 +587,10 @@
 			class="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between lg:px-8"
 		>
 			<div class="flex items-center gap-2 font-medium text-foreground">
-				<span
-					class="flex size-6 items-center justify-center rounded-md bg-foreground text-background"
-				>
-					<Target size={13} />
-				</span>
-				Goals Tracker
+				<DayliaLogo class="size-5" />
+				DAYLIA
 			</div>
-			<p>© 2025 Goals Tracker. Dibuat untuk langkah yang berarti.</p>
+			<p>© 2026 DAYLIA. Daily clarity for meaningful goals.</p>
 		</div>
 	</footer>
 </div>

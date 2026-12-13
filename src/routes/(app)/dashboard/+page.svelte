@@ -61,7 +61,7 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard — Goals Tracker</title>
+	<title>Dashboard — DAYLIA</title>
 </svelte:head>
 
 <div class="space-y-6">

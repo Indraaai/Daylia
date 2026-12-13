@@ -47,7 +47,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.goal.title} — Goals Tracker</title>
+	<title>{data.goal.title} — DAYLIA</title>
 </svelte:head>
 
 <div class="space-y-6">

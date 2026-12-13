@@ -11,7 +11,7 @@
 </script>
 
 <svelte:head>
-	<title>Masuk — Goals Tracker</title>
+	<title>Masuk — DAYLIA</title>
 </svelte:head>
 
 <AuthCard

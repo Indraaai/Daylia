@@ -2,9 +2,10 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
-	import { LogOut, Target } from '@lucide/svelte';
+	import { LogOut } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import DayliaLogo from '#lib/components/DayliaLogo.svelte';
 	import type { LayoutData } from './$types';
 
 	let {
@@ -23,12 +24,8 @@
 				href={resolve('/(app)/dashboard')}
 				class="flex items-center gap-2 text-base font-semibold tracking-tight sm:text-lg"
 			>
-				<span
-					class="flex size-7 items-center justify-center rounded-lg bg-foreground text-background"
-				>
-					<Target class="size-4" />
-				</span>
-				<span>Goals Tracker</span>
+				<DayliaLogo class="size-6" />
+				<span>DAYLIA</span>
 			</a>
 
 			<div class="flex items-center gap-2 sm:gap-4">

@@ -10,7 +10,7 @@
 </script>
 
 <svelte:head>
-	<title>Undangan Kolaborasi — Goals Tracker</title>
+	<title>Undangan Kolaborasi — DAYLIA</title>
 </svelte:head>
 
 <div class="mx-auto max-w-md py-10">

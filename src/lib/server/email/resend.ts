@@ -1,4 +1,6 @@
 import { Resend } from 'resend';
+import { read } from '$app/server';
+import logoAsset from '#lib/assets/daylia-icon.png';
 
 function ensureEnvLoaded() {
 	if (!process.env.RESEND_API_KEY) {
@@ -7,6 +9,19 @@ function ensureEnvLoaded() {
 		} catch {
 			// .env file may not exist in production
 		}
+	}
+}
+
+let cachedLogoBase64: string | null = null;
+
+async function getLogoBase64(): Promise<string | null> {
+	if (cachedLogoBase64) return cachedLogoBase64;
+	try {
+		const buffer = Buffer.from(await read(logoAsset).arrayBuffer());
+		cachedLogoBase64 = buffer.toString('base64');
+		return cachedLogoBase64;
+	} catch {
+		return null;
 	}
 }
 
@@ -23,14 +38,27 @@ export async function sendEmail(params: {
 	}
 
 	const resend = new Resend(apiKey);
-	const from = process.env.RESEND_FROM_EMAIL ?? 'Goals Tracker <onboarding@resend.dev>';
+	const from = process.env.RESEND_FROM_EMAIL ?? 'DAYLIA <onboarding@resend.dev>';
+	const logoBase64 = params.html.includes('cid:daylia-logo') ? await getLogoBase64() : null;
 
 	const { data, error } = await resend.emails.send({
 		from,
 		to: params.to,
 		subject: params.subject,
 		html: params.html,
-		text: params.text
+		text: params.text,
+		...(logoBase64
+			? {
+					attachments: [
+						{
+							filename: 'daylia-icon.png',
+							content: logoBase64,
+							contentType: 'image/png',
+							contentId: 'daylia-logo'
+						}
+					]
+				}
+			: {})
 	});
 
 	if (error) {

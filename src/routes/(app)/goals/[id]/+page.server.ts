@@ -7,6 +7,7 @@ import { createGoalLogSchema } from '#lib/server/domain/log/goal-log.validator.t
 import { createReminderSchema } from '#lib/server/domain/reminder/reminder.validator.ts';
 import { inviteMemberSchema } from '#lib/server/domain/member/goal-member.validator.ts';
 import { sendEmail } from '#lib/server/email/resend.ts';
+import { buildInviteEmailHtml, buildInviteEmailText } from '#lib/server/email/invite-template.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 function readText(form: FormData, key: string): string {
@@ -313,9 +314,19 @@ export const actions = {
 
 		await sendEmail({
 			to: parsed.data.email,
-			subject: `${locals.user.name} mengundangmu berkolaborasi di Goals Tracker`,
-			html: `<p>Halo,</p><p><strong>${locals.user.name}</strong> mengundangmu untuk berkolaborasi pada target: <strong>${goal.title}</strong>.</p><p><a href="${inviteUrl}">Klik di sini untuk bergabung</a></p>`,
-			text: `${locals.user.name} mengundangmu berkolaborasi pada target "${goal.title}". Buka link ini untuk bergabung: ${inviteUrl}`
+			subject: `${locals.user.name} mengundangmu berkolaborasi di DAYLIA`,
+			html: buildInviteEmailHtml({
+				inviterName: locals.user.name,
+				goalTitle: goal.title,
+				goalCategory: goal.category,
+				goalTargetDate: goal.targetDate,
+				inviteUrl
+			}),
+			text: buildInviteEmailText({
+				inviterName: locals.user.name,
+				goalTitle: goal.title,
+				inviteUrl
+			})
 		});
 
 		return { inviteUrl };

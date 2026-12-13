@@ -11,7 +11,7 @@
 </script>
 
 <svelte:head>
-	<title>Daftar — Goals Tracker</title>
+	<title>Daftar — DAYLIA</title>
 </svelte:head>
 
 <AuthCard

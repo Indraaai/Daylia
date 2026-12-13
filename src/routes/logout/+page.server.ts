@@ -5,6 +5,6 @@ import type { Actions } from './$types';
 export const actions = {
 	default: async ({ request }) => {
 		await container.logoutUseCase.execute(request.headers);
-		redirect(303, '/login');
+		redirect(303, '/');
 	}
 } satisfies Actions;

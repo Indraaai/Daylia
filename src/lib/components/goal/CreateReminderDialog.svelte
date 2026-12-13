@@ -22,9 +22,9 @@
 
 	<Dialog.Content class="max-h-[90vh] overflow-y-auto sm:max-w-md">
 		<Dialog.Header>
-			<Dialog.Title>Tambah Pengingat</Dialog.Title>
+			<Dialog.Title>Tambah Pengingat Email</Dialog.Title>
 			<Dialog.Description>
-				Atur jadwal pengingat agar kamu tetap konsisten mengerjakan target ini.
+				Pilih frekuensi dan jam pengingat yang akan dikirim ke email akunmu.
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -43,23 +43,27 @@
 				};
 			}}
 		>
-			<div class="space-y-2">
-				<Label for="rem-channel">Channel</Label>
-				<select
-					id="rem-channel"
-					name="channel"
-					class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-				>
-					<option value="email">Email</option>
-					<option value="notifikasi">Notifikasi</option>
-					<option value="whatsapp">WhatsApp</option>
-					<option value="telegram">Telegram</option>
-				</select>
-			</div>
+			<input type="hidden" name="channel" value="email" />
 
-			<div class="space-y-2">
-				<Label for="rem-schedule">Jadwal *</Label>
-				<Input id="rem-schedule" name="schedule" placeholder="Contoh: Setiap hari 08:00" required />
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+				<div class="space-y-2">
+					<Label for="rem-frequency">Frekuensi</Label>
+					<select
+						id="rem-frequency"
+						name="frequency"
+						class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+					>
+						<option value="Setiap hari">Setiap hari</option>
+						<option value="Setiap Senin">Setiap Senin</option>
+						<option value="Senin & Kamis">Senin & Kamis</option>
+						<option value="Setiap akhir pekan">Setiap akhir pekan</option>
+					</select>
+				</div>
+
+				<div class="space-y-2">
+					<Label for="rem-time">Jam Pengingat</Label>
+					<Input id="rem-time" name="time" type="time" value="08:00" required />
+				</div>
 			</div>
 
 			<Dialog.Footer class="flex-col-reverse gap-2 pt-2 sm:flex-row">

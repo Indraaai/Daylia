@@ -9,6 +9,7 @@ import { DrizzleGoalLogRepository } from '#lib/server/db/repositories/goal-log.r
 import { DrizzleReminderRepository } from '#lib/server/db/repositories/reminder.repository.impl.ts';
 import { GetDashboardUseCase } from '#lib/server/application/goal/get-dashboard.usecase.ts';
 import { CreateGoalUseCase } from '#lib/server/application/goal/create-goal.usecase.ts';
+import { SendReminderEmailUseCase } from '#lib/server/application/reminder/send-reminder-email.usecase.ts';
 import { GetGoalDetailUseCase } from './application/goal/get-goal-detail.usecase';
 
 const authRepo = new BetterAuthRepository();
@@ -31,5 +32,6 @@ export const container = {
 	reminderRepo,
 	createGoalUseCase: new CreateGoalUseCase(goalRepo),
 	getDashboardUseCase: new GetDashboardUseCase(goalRepo),
+	sendReminderEmailUseCase: new SendReminderEmailUseCase(goalRepo, milestoneRepo, reminderRepo),
 	getGoalDetailUseCase: new GetGoalDetailUseCase(goalRepo)
 };

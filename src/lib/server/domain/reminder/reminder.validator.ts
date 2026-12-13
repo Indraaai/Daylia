@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const createReminderSchema = z.object({
 	userId: z.string().min(1, 'ID user tidak valid'),
 	goalId: z.string().uuid('ID goal tidak valid'),
-	channel: z.enum(['email', 'whatsapp', 'telegram', 'notifikasi']).default('email'),
+	channel: z.literal('email').default('email'),
 	schedule: z
 		.string()
 		.trim()

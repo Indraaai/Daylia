@@ -203,11 +203,17 @@ export const actions = {
 		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const form = await request.formData();
+		const frequency = readText(form, 'frequency');
+		const time = readText(form, 'time');
+		const rawSchedule = readText(form, 'schedule');
+		const schedule =
+			frequency && time ? `${frequency} · ${time}` : rawSchedule || 'Setiap hari · 08:00';
+
 		const parsed = createReminderSchema.safeParse({
 			userId: locals.user.id,
 			goalId: goal.id,
 			channel: readText(form, 'channel') || 'email',
-			schedule: readText(form, 'schedule')
+			schedule
 		});
 
 		if (!parsed.success) {
@@ -248,5 +254,24 @@ export const actions = {
 
 		await container.reminderRepo.delete(reminderId, locals.user.id);
 		return { success: true };
+	},
+
+	sendReminderNow: async ({ params, locals, url }) => {
+		if (!locals.user) redirect(303, '/login');
+
+		const origin = process.env.ORIGIN ?? url.origin;
+		const res = await container.sendReminderEmailUseCase.sendForGoal({
+			goalId: params.id,
+			userId: locals.user.id,
+			userEmail: locals.user.email,
+			userName: locals.user.name,
+			origin
+		});
+
+		if (!res.ok) {
+			return fail(500, { message: res.error ?? 'Gagal mengirim email pengingat' });
+		}
+
+		return { reminderSent: true };
 	}
 } satisfies Actions;

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Bell, BellOff, Trash2 } from '@lucide/svelte';
+	import { Bell, BellOff, Mail, Trash2 } from '@lucide/svelte';
+	import * as Alert from '#lib/components/ui/alert/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
@@ -8,7 +9,17 @@
 	import GoogleCalendarButton from '#lib/components/goal/GoogleCalendarButton.svelte';
 	import type { Reminder } from '#lib/server/domain/reminder/reminder.entity.ts';
 
-	let { reminders, goalTitle = '' }: { reminders: Reminder[]; goalTitle?: string } = $props();
+	let {
+		reminders,
+		goalTitle = '',
+		reminderSent = false
+	}: {
+		reminders: Reminder[];
+		goalTitle?: string;
+		reminderSent?: boolean;
+	} = $props();
+
+	let sendingEmail = $state(false);
 </script>
 
 <div class="space-y-4">
@@ -18,8 +29,40 @@
 			<h2 class="text-lg font-semibold">Pengingat ({reminders.length})</h2>
 		</div>
 
-		<CreateReminderDialog />
+		<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+			<form
+				method="POST"
+				action="?/sendReminderNow"
+				use:enhance={() => {
+					sendingEmail = true;
+					return async ({ update }) => {
+						sendingEmail = false;
+						await update();
+					};
+				}}
+			>
+				<Button
+					type="submit"
+					variant="outline"
+					size="sm"
+					class="w-full sm:w-auto"
+					disabled={sendingEmail}
+				>
+					<Mail class="mr-1.5 size-4" />
+					{sendingEmail ? 'Mengirim...' : 'Kirim Email Sekarang'}
+				</Button>
+			</form>
+			<CreateReminderDialog />
+		</div>
 	</div>
+
+	{#if reminderSent}
+		<Alert.Root>
+			<Alert.Description>
+				Email ringkasan progres berhasil dikirim ke alamat email akunmu!
+			</Alert.Description>
+		</Alert.Root>
+	{/if}
 
 	{#if reminders.length === 0}
 		<Card.Root class="border-dashed">

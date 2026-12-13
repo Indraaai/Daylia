@@ -1,8 +1,10 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, isNotNull } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
+import { user } from '#lib/server/db/auth.schema.ts';
 import { reminder } from '#lib/server/db/goals.schema.ts';
 import { NotFoundError } from '#lib/server/domain/goal/goal.errors.ts';
 import type {
+	ActiveEmailReminderTarget,
 	CreateReminderInput,
 	ReminderRepository
 } from '#lib/server/domain/reminder/reminder.repository.ts';
@@ -15,6 +17,24 @@ export class DrizzleReminderRepository implements ReminderRepository {
 			.from(reminder)
 			.where(and(eq(reminder.goalId, goalId), eq(reminder.userId, userId)))
 			.orderBy(desc(reminder.createdAt));
+	}
+
+	async listActiveEmailTargets(): Promise<ActiveEmailReminderTarget[]> {
+		const rows = await db
+			.select({
+				reminderId: reminder.id,
+				goalId: reminder.goalId,
+				userId: reminder.userId,
+				userEmail: user.email,
+				userName: user.name
+			})
+			.from(reminder)
+			.innerJoin(user, eq(reminder.userId, user.id))
+			.where(
+				and(eq(reminder.isActive, true), eq(reminder.channel, 'email'), isNotNull(reminder.goalId))
+			);
+
+		return rows.filter((r): r is ActiveEmailReminderTarget => Boolean(r.goalId));
 	}
 
 	async create(input: CreateReminderInput): Promise<Reminder> {

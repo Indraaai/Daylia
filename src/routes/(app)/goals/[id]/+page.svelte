@@ -282,6 +282,10 @@
 	{:else if activeTab === 'logs'}
 		<GoalLogSection logs={data.logs} />
 	{:else}
-		<GoalReminderSection reminders={data.reminders} goalTitle={data.goal.title} />
+		<GoalReminderSection
+			reminders={data.reminders}
+			goalTitle={data.goal.title}
+			reminderSent={Boolean(form?.reminderSent)}
+		/>
 	{/if}
 </div>

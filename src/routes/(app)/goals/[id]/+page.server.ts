@@ -1,6 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { container } from '#lib/server/container.ts';
 import { createMilestoneSchema } from '#lib/server/domain/milestone/milestone.validator.ts';
+import { createGoalSchema } from '#lib/server/domain/goal/goal.validator.ts';
 import { createStepSchema } from '#lib/server/domain/step/step.validator.ts';
 import { createGoalLogSchema } from '#lib/server/domain/log/goal-log.validator.ts';
 import { createReminderSchema } from '#lib/server/domain/reminder/reminder.validator.ts';
@@ -41,6 +42,33 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 };
 
 export const actions = {
+	updateGoal: async ({ request, params, locals }) => {
+		if (!locals.user) redirect(303, '/login');
+
+		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
+		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
+
+		const form = await request.formData();
+		const title = readText(form, 'title');
+		const parsed = createGoalSchema.safeParse({ title });
+
+		if (!parsed.success) {
+			return fail(400, {
+				message: parsed.error.issues[0]?.message ?? 'Data target tidak valid'
+			});
+		}
+
+		await container.goalRepo.update(goal.id, locals.user.id, {
+			title: parsed.data.title,
+			description: readOptionalText(form, 'description'),
+			category: readOptionalText(form, 'category'),
+			motivation: readOptionalText(form, 'motivation'),
+			targetDate: readOptionalText(form, 'targetDate')
+		});
+
+		return { success: true };
+	},
+
 	createMilestone: async ({ request, params, locals }) => {
 		if (!locals.user) redirect(303, '/login');
 

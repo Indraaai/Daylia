@@ -20,6 +20,7 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import CreateMilestoneDialog from '#lib/components/goal/CreateMilestoneDialog.svelte';
+	import EditGoalDialog from '#lib/components/goal/EditGoalDialog.svelte';
 	import GoalLogSection from '#lib/components/goal/GoalLogSection.svelte';
 	import GoalReminderSection from '#lib/components/goal/GoalReminderSection.svelte';
 	import type { ActionData, PageData } from './$types';
@@ -65,12 +66,15 @@
 					{/if}
 				</div>
 
-				{#if data.goal.targetDate}
-					<span class="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
-						<Calendar class="size-4" />
-						Target: {data.goal.targetDate}
-					</span>
-				{/if}
+				<div class="flex flex-wrap items-center gap-2">
+					{#if data.goal.targetDate}
+						<span class="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
+							<Calendar class="size-4" />
+							Target: {data.goal.targetDate}
+						</span>
+					{/if}
+					<EditGoalDialog goal={data.goal} />
+				</div>
 			</div>
 
 			<Card.Title class="text-xl font-bold tracking-tight sm:text-2xl">

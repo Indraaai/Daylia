@@ -1,12 +1,15 @@
 <script lang="ts">
-	import { Kanban, LayoutGrid, Target } from '@lucide/svelte';
+	import { Kanban, LayoutGrid, Search, Target, X } from '@lucide/svelte';
 	import * as Alert from '#lib/components/ui/alert/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
+	import { Input } from '#lib/components/ui/input/index.ts';
+	import { GOAL_CATEGORIES } from '#lib/constants/categories.ts';
 	import CreateGoalDialog from '#lib/components/goal/CreateGoalDialog.svelte';
 	import GoalCard from '#lib/components/goal/GoalCard.svelte';
 	import GoalKanbanBoard from '#lib/components/goal/GoalKanbanBoard.svelte';
 	import GoalStats from '#lib/components/goal/GoalStats.svelte';
+	import type { Goal } from '#lib/server/domain/goal/goal.entity.ts';
 	import type { ActionData, PageData } from './$types';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -14,12 +17,44 @@
 	let tab = $state<'active' | 'archived'>('active');
 	let viewMode = $state<'grid' | 'kanban'>('grid');
 	let dialogOpen = $state(false);
+	let searchQuery = $state('');
+	let selectedCategory = $state('');
 
 	let createError = $derived(form?.action === 'create' ? (form.message ?? null) : null);
 	let actionError = $derived(
 		form?.action && form.action !== 'create' ? (form.message ?? null) : null
 	);
-	let displayedGoals = $derived(tab === 'active' ? data.activeGoals : data.archivedGoals);
+
+	let categoryOptions = $derived.by(() => {
+		const set = new Set<string>(GOAL_CATEGORIES);
+		for (const g of [...data.activeGoals, ...data.completedGoals, ...data.archivedGoals]) {
+			if (g.category) set.add(g.category);
+		}
+		return Array.from(set);
+	});
+
+	function filterGoals(list: Goal[]): Goal[] {
+		const q = searchQuery.trim().toLowerCase();
+		return list.filter((g) => {
+			const matchesCategory = !selectedCategory || g.category === selectedCategory;
+			const matchesSearch =
+				!q ||
+				g.title.toLowerCase().includes(q) ||
+				(g.description?.toLowerCase().includes(q) ?? false);
+			return matchesCategory && matchesSearch;
+		});
+	}
+
+	let filteredActiveGoals = $derived(filterGoals(data.activeGoals));
+	let filteredCompletedGoals = $derived(filterGoals(data.completedGoals));
+	let filteredArchivedGoals = $derived(filterGoals(data.archivedGoals));
+	let displayedGoals = $derived(tab === 'active' ? filteredActiveGoals : filteredArchivedGoals);
+	let hasFilter = $derived(Boolean(searchQuery.trim() || selectedCategory));
+
+	function resetFilter() {
+		searchQuery = '';
+		selectedCategory = '';
+	}
 </script>
 
 <svelte:head>
@@ -47,7 +82,7 @@
 	<GoalStats activeGoals={data.activeGoals} archivedCount={data.archivedGoals.length} />
 
 	<div class="space-y-4">
-		<div class="flex flex-wrap items-center justify-between gap-3">
+		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 			{#if viewMode === 'grid'}
 				<div class="flex items-center gap-2">
 					<Button
@@ -55,14 +90,14 @@
 						size="sm"
 						onclick={() => (tab = 'active')}
 					>
-						Aktif ({data.activeGoals.length})
+						Aktif ({filteredActiveGoals.length})
 					</Button>
 					<Button
 						variant={tab === 'archived' ? 'default' : 'outline'}
 						size="sm"
 						onclick={() => (tab = 'archived')}
 					>
-						Arsip ({data.archivedGoals.length})
+						Arsip ({filteredArchivedGoals.length})
 					</Button>
 				</div>
 			{:else}
@@ -89,11 +124,51 @@
 			</div>
 		</div>
 
+		<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+			<div class="relative flex-1">
+				<Search
+					class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+				/>
+				<Input
+					bind:value={searchQuery}
+					placeholder="Cari target berdasarkan judul atau deskripsi..."
+					class="pr-8 pl-9"
+				/>
+				{#if searchQuery}
+					<button
+						type="button"
+						onclick={() => (searchQuery = '')}
+						class="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+						aria-label="Hapus pencarian"
+					>
+						<X class="size-4" />
+					</button>
+				{/if}
+			</div>
+
+			<select
+				bind:value={selectedCategory}
+				aria-label="Filter kategori"
+				class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none sm:w-52"
+			>
+				<option value="">Semua Kategori</option>
+				{#each categoryOptions as cat (cat)}
+					<option value={cat}>{cat}</option>
+				{/each}
+			</select>
+
+			{#if hasFilter}
+				<Button variant="ghost" size="sm" onclick={resetFilter} class="w-full sm:w-auto">
+					Reset
+				</Button>
+			{/if}
+		</div>
+
 		{#if viewMode === 'kanban'}
 			<GoalKanbanBoard
-				activeGoals={data.activeGoals}
-				completedGoals={data.completedGoals}
-				archivedGoals={data.archivedGoals}
+				activeGoals={filteredActiveGoals}
+				completedGoals={filteredCompletedGoals}
+				archivedGoals={filteredArchivedGoals}
 			/>
 		{:else if displayedGoals.length === 0}
 			<Card.Root class="border-dashed">
@@ -102,14 +177,28 @@
 						<Target class="size-6 text-muted-foreground" />
 					</div>
 					<h2 class="text-base font-semibold">
-						{tab === 'active' ? 'Belum ada target aktif' : 'Belum ada target di arsip'}
+						{#if hasFilter}
+							Tidak ada target yang cocok
+						{:else if tab === 'active'}
+							Belum ada target aktif
+						{:else}
+							Belum ada target di arsip
+						{/if}
 					</h2>
 					<p class="mt-1 max-w-sm text-sm text-muted-foreground">
-						{tab === 'active'
-							? 'Mulai dengan membuat satu target yang jelas agar langkahmu lebih terarah.'
-							: 'Target yang kamu arsipkan akan muncul di sini.'}
+						{#if hasFilter}
+							Coba ubah kata kunci pencarian atau pilih kategori lain.
+						{:else if tab === 'active'}
+							Mulai dengan membuat satu target yang jelas agar langkahmu lebih terarah.
+						{:else}
+							Target yang kamu arsipkan akan muncul di sini.
+						{/if}
 					</p>
-					{#if tab === 'active'}
+					{#if hasFilter}
+						<Button class="mt-5" size="sm" variant="outline" onclick={resetFilter}>
+							Reset Filter
+						</Button>
+					{:else if tab === 'active'}
 						<Button class="mt-5" size="sm" onclick={() => (dialogOpen = true)}>
 							Buat Target Pertama
 						</Button>

@@ -6,6 +6,7 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import { GOAL_CATEGORIES } from '#lib/constants/categories.ts';
 	import type { Goal } from '#lib/server/domain/goal/goal.entity.ts';
 
 	let { goal }: { goal: Goal } = $props();
@@ -55,12 +56,20 @@
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div class="space-y-2">
 					<Label for="edit-goal-category">Kategori</Label>
-					<Input
+					<select
 						id="edit-goal-category"
 						name="category"
 						value={goal.category ?? ''}
-						placeholder="Kesehatan, Karier, Keuangan"
-					/>
+						class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+					>
+						<option value="">Pilih kategori (opsional)</option>
+						{#each GOAL_CATEGORIES as cat (cat)}
+							<option value={cat}>{cat}</option>
+						{/each}
+						{#if goal.category && !GOAL_CATEGORIES.includes(goal.category as (typeof GOAL_CATEGORIES)[number])}
+							<option value={goal.category}>{goal.category}</option>
+						{/if}
+					</select>
 				</div>
 
 				<div class="space-y-2">

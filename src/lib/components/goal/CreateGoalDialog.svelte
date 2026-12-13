@@ -7,6 +7,7 @@
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
+	import { GOAL_CATEGORIES } from '#lib/constants/categories.ts';
 
 	let {
 		open = $bindable(false),
@@ -66,7 +67,16 @@
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div class="space-y-2">
 					<Label for="goal-category">Kategori</Label>
-					<Input id="goal-category" name="category" placeholder="Kesehatan, Karier, Keuangan" />
+					<select
+						id="goal-category"
+						name="category"
+						class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+					>
+						<option value="">Pilih kategori (opsional)</option>
+						{#each GOAL_CATEGORIES as cat (cat)}
+							<option value={cat}>{cat}</option>
+						{/each}
+					</select>
 				</div>
 
 				<div class="space-y-2">

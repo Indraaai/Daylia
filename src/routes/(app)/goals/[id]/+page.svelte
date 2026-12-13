@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
+	import { toast } from 'svelte-sonner';
 	import {
 		ArrowLeft,
 		Bell,
@@ -119,33 +120,33 @@
 		</Card.Content>
 	</Card.Root>
 
-	<div class="flex flex-wrap gap-2 border-b pb-3">
+	<div class="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 sm:inline-flex">
 		<Button
-			variant={activeTab === 'milestones' ? 'default' : 'outline'}
+			variant={activeTab === 'milestones' ? 'default' : 'ghost'}
 			size="sm"
-			class="flex-1 sm:flex-none"
+			class="h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
 			onclick={() => (activeTab = 'milestones')}
 		>
-			<Layers3 class="mr-1.5 size-4" />
-			Milestone ({data.milestones.length})
+			<Layers3 class="mr-1 size-3.5 shrink-0 sm:mr-1.5 sm:size-4" />
+			<span class="truncate">Milestone ({data.milestones.length})</span>
 		</Button>
 		<Button
-			variant={activeTab === 'logs' ? 'default' : 'outline'}
+			variant={activeTab === 'logs' ? 'default' : 'ghost'}
 			size="sm"
-			class="flex-1 sm:flex-none"
+			class="h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
 			onclick={() => (activeTab = 'logs')}
 		>
-			<BookOpen class="mr-1.5 size-4" />
-			Jurnal ({data.logs.length})
+			<BookOpen class="mr-1 size-3.5 shrink-0 sm:mr-1.5 sm:size-4" />
+			<span class="truncate">Jurnal ({data.logs.length})</span>
 		</Button>
 		<Button
-			variant={activeTab === 'reminders' ? 'default' : 'outline'}
+			variant={activeTab === 'reminders' ? 'default' : 'ghost'}
 			size="sm"
-			class="flex-1 sm:flex-none"
+			class="h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"
 			onclick={() => (activeTab = 'reminders')}
 		>
-			<Bell class="mr-1.5 size-4" />
-			Pengingat ({data.reminders.length})
+			<Bell class="mr-1 size-3.5 shrink-0 sm:mr-1.5 sm:size-4" />
+			<span class="truncate">Pengingat ({data.reminders.length})</span>
 		</Button>
 	</div>
 
@@ -175,7 +176,7 @@
 						{@const msDone = ms.steps.filter((s) => s.isDone).length}
 						<Card.Root>
 							<Card.Header class="pb-3">
-								<div class="flex items-start justify-between gap-3">
+								<div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
 									<div class="space-y-1">
 										<Card.Title class="text-base font-semibold">{ms.title}</Card.Title>
 										<div class="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
@@ -189,7 +190,7 @@
 										</div>
 									</div>
 
-									<div class="flex items-center gap-1">
+									<div class="flex items-center justify-end gap-1">
 										<GoogleCalendarButton
 											title={`[Milestone] ${ms.title}`}
 											details={`Target: ${data.goal.title}`}
@@ -221,7 +222,21 @@
 											<li
 												class="flex items-center justify-between gap-2 rounded-lg border bg-muted/30 px-3 py-2"
 											>
-												<form method="POST" action="?/toggleStep" class="flex flex-1" use:enhance>
+												<form
+													method="POST"
+													action="?/toggleStep"
+													class="flex flex-1"
+													use:enhance={() => {
+														return async ({ result, update }) => {
+															if (result.type === 'success') {
+																toast.success(
+																	s.isDone ? 'Langkah dibuka kembali' : 'Langkah selesai!'
+																);
+															}
+															await update();
+														};
+													}}
+												>
 													<input type="hidden" name="stepId" value={s.id} />
 													<input type="hidden" name="isDone" value={String(s.isDone)} />
 													<button

@@ -18,6 +18,9 @@ export default defineConfig({
 			adapter: adapter()
 		})
 	],
+	ssr: {
+		noExternal: ['svelte-sonner', 'mode-watcher']
+	},
 	test: {
 		expect: { requireAssertions: true },
 		projects: [

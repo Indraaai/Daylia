@@ -19,39 +19,39 @@
 	});
 </script>
 
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-	<Card.Root>
-		<Card.Header class="flex flex-row items-center justify-between space-y-0 pb-2">
-			<Card.Title class="text-sm font-medium">Target Aktif</Card.Title>
+<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+	<Card.Root class="gap-1.5 py-3.5 sm:py-4">
+		<Card.Header class="flex flex-row items-center justify-between space-y-0 px-4 py-0">
+			<Card.Title class="text-xs font-medium sm:text-sm">Target Aktif</Card.Title>
 			<Target class="size-4 text-muted-foreground" />
 		</Card.Header>
-		<Card.Content>
-			<div class="text-2xl font-bold">{activeGoals.length}</div>
-			<p class="text-xs text-muted-foreground">Sedang dikerjakan saat ini</p>
+		<Card.Content class="px-4 py-0">
+			<div class="text-xl font-bold sm:text-2xl">{activeGoals.length}</div>
+			<p class="text-[11px] text-muted-foreground sm:text-xs">Sedang dikerjakan</p>
 		</Card.Content>
 	</Card.Root>
 
-	<Card.Root>
-		<Card.Header class="flex flex-row items-center justify-between space-y-0 pb-2">
-			<Card.Title class="text-sm font-medium">Tenggat Terdekat</Card.Title>
-			<CalendarClock class="size-4 text-muted-foreground" />
-		</Card.Header>
-		<Card.Content>
-			<div class="text-2xl font-bold">{nearestTarget ?? '—'}</div>
-			<p class="text-xs text-muted-foreground">
-				{nearestTarget ? 'Target tanggal paling dekat' : 'Belum ada tanggal target'}
-			</p>
-		</Card.Content>
-	</Card.Root>
-
-	<Card.Root>
-		<Card.Header class="flex flex-row items-center justify-between space-y-0 pb-2">
-			<Card.Title class="text-sm font-medium">Diarsipkan</Card.Title>
+	<Card.Root class="gap-1.5 py-3.5 sm:py-4">
+		<Card.Header class="flex flex-row items-center justify-between space-y-0 px-4 py-0">
+			<Card.Title class="text-xs font-medium sm:text-sm">Diarsipkan</Card.Title>
 			<Archive class="size-4 text-muted-foreground" />
 		</Card.Header>
-		<Card.Content>
-			<div class="text-2xl font-bold">{archivedCount}</div>
-			<p class="text-xs text-muted-foreground">Target yang disimpan di arsip</p>
+		<Card.Content class="px-4 py-0">
+			<div class="text-xl font-bold sm:text-2xl">{archivedCount}</div>
+			<p class="text-[11px] text-muted-foreground sm:text-xs">Disimpan di arsip</p>
+		</Card.Content>
+	</Card.Root>
+
+	<Card.Root class="col-span-2 gap-1.5 py-3.5 sm:col-span-1 sm:py-4">
+		<Card.Header class="flex flex-row items-center justify-between space-y-0 px-4 py-0">
+			<Card.Title class="text-xs font-medium sm:text-sm">Tenggat Terdekat</Card.Title>
+			<CalendarClock class="size-4 text-muted-foreground" />
+		</Card.Header>
+		<Card.Content class="px-4 py-0">
+			<div class="text-xl font-bold sm:text-2xl">{nearestTarget ?? '—'}</div>
+			<p class="text-[11px] text-muted-foreground sm:text-xs">
+				{nearestTarget ? 'Target tanggal paling dekat' : 'Belum ada tanggal target'}
+			</p>
 		</Card.Content>
 	</Card.Root>
 </div>

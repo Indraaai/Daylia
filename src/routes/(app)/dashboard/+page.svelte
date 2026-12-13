@@ -4,8 +4,10 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
 	import { GOAL_CATEGORIES } from '#lib/constants/categories.ts';
 	import CreateGoalDialog from '#lib/components/goal/CreateGoalDialog.svelte';
+	import FocusDeadlinesWidget from '#lib/components/goal/FocusDeadlinesWidget.svelte';
 	import GoalCard from '#lib/components/goal/GoalCard.svelte';
 	import GoalKanbanBoard from '#lib/components/goal/GoalKanbanBoard.svelte';
 	import GoalStats from '#lib/components/goal/GoalStats.svelte';
@@ -81,20 +83,24 @@
 
 	<GoalStats activeGoals={data.activeGoals} archivedCount={data.archivedGoals.length} />
 
+	<FocusDeadlinesWidget items={data.focusGoals} />
+
 	<div class="space-y-4">
-		<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+		<div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
 			{#if viewMode === 'grid'}
-				<div class="flex items-center gap-2">
+				<div class="grid w-full grid-cols-2 gap-1 rounded-lg bg-muted p-1 sm:flex sm:w-auto">
 					<Button
-						variant={tab === 'active' ? 'default' : 'outline'}
+						variant={tab === 'active' ? 'default' : 'ghost'}
 						size="sm"
+						class="w-full sm:w-auto"
 						onclick={() => (tab = 'active')}
 					>
 						Aktif ({filteredActiveGoals.length})
 					</Button>
 					<Button
-						variant={tab === 'archived' ? 'default' : 'outline'}
+						variant={tab === 'archived' ? 'default' : 'ghost'}
 						size="sm"
+						class="w-full sm:w-auto"
 						onclick={() => (tab = 'archived')}
 					>
 						Arsip ({filteredArchivedGoals.length})
@@ -104,18 +110,20 @@
 				<p class="text-sm text-muted-foreground">Papan Kanban berdasarkan status target</p>
 			{/if}
 
-			<div class="flex items-center gap-1.5">
+			<div class="grid w-full grid-cols-2 gap-1 rounded-lg bg-muted p-1 sm:flex sm:w-auto">
 				<Button
-					variant={viewMode === 'grid' ? 'default' : 'outline'}
+					variant={viewMode === 'grid' ? 'default' : 'ghost'}
 					size="sm"
+					class="w-full sm:w-auto"
 					onclick={() => (viewMode = 'grid')}
 				>
 					<LayoutGrid class="mr-1.5 size-3.5" />
 					Grid
 				</Button>
 				<Button
-					variant={viewMode === 'kanban' ? 'default' : 'outline'}
+					variant={viewMode === 'kanban' ? 'default' : 'ghost'}
 					size="sm"
+					class="w-full sm:w-auto"
 					onclick={() => (viewMode = 'kanban')}
 				>
 					<Kanban class="mr-1.5 size-3.5" />
@@ -146,16 +154,17 @@
 				{/if}
 			</div>
 
-			<select
-				bind:value={selectedCategory}
-				aria-label="Filter kategori"
-				class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none sm:w-52"
-			>
-				<option value="">Semua Kategori</option>
-				{#each categoryOptions as cat (cat)}
-					<option value={cat}>{cat}</option>
-				{/each}
-			</select>
+			<Select.Root type="single" bind:value={selectedCategory}>
+				<Select.Trigger aria-label="Filter kategori" class="w-full sm:w-52">
+					{selectedCategory || 'Semua Kategori'}
+				</Select.Trigger>
+				<Select.Content>
+					<Select.Item value="" label="Semua Kategori" />
+					{#each categoryOptions as cat (cat)}
+						<Select.Item value={cat} label={cat} />
+					{/each}
+				</Select.Content>
+			</Select.Root>
 
 			{#if hasFilter}
 				<Button variant="ghost" size="sm" onclick={resetFilter} class="w-full sm:w-auto">

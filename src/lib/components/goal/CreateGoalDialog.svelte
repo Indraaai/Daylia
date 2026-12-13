@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { Plus } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
 	import * as Alert from '#lib/components/ui/alert/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { GOAL_CATEGORIES } from '#lib/constants/categories.ts';
 
@@ -18,6 +20,7 @@
 	} = $props();
 
 	let submitting = $state(false);
+	let category = $state('');
 </script>
 
 <Dialog.Root bind:open>
@@ -54,6 +57,7 @@
 					submitting = false;
 					if (result.type === 'success') {
 						open = false;
+						toast.success('Target baru berhasil dibuat!');
 					}
 					await update();
 				};
@@ -67,16 +71,18 @@
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div class="space-y-2">
 					<Label for="goal-category">Kategori</Label>
-					<select
-						id="goal-category"
-						name="category"
-						class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-					>
-						<option value="">Pilih kategori (opsional)</option>
-						{#each GOAL_CATEGORIES as cat (cat)}
-							<option value={cat}>{cat}</option>
-						{/each}
-					</select>
+					<input type="hidden" name="category" value={category} />
+					<Select.Root type="single" bind:value={category}>
+						<Select.Trigger id="goal-category" class="w-full">
+							{category || 'Pilih kategori (opsional)'}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="" label="Tanpa kategori" />
+							{#each GOAL_CATEGORIES as cat (cat)}
+								<Select.Item value={cat} label={cat} />
+							{/each}
+						</Select.Content>
+					</Select.Root>
 				</div>
 
 				<div class="space-y-2">

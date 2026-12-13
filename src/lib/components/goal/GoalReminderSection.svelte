@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { Bell, BellOff, Mail, Trash2 } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
 	import * as Alert from '#lib/components/ui/alert/index.ts';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -35,8 +36,13 @@
 				action="?/sendReminderNow"
 				use:enhance={() => {
 					sendingEmail = true;
-					return async ({ update }) => {
+					return async ({ result, update }) => {
 						sendingEmail = false;
+						if (result.type === 'success') {
+							toast.success('Email pengingat berhasil dikirim!');
+						} else if (result.type === 'failure') {
+							toast.error('Gagal mengirim email pengingat');
+						}
 						await update();
 					};
 				}}

@@ -1,13 +1,18 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { Plus } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
+
+	const FREQUENCIES = ['Setiap hari', 'Setiap Senin', 'Senin & Kamis', 'Setiap akhir pekan'];
 
 	let open = $state(false);
 	let submitting = $state(false);
+	let frequency = $state('Setiap hari');
 </script>
 
 <Dialog.Root bind:open>
@@ -38,26 +43,28 @@
 					submitting = false;
 					if (result.type === 'success') {
 						open = false;
+						toast.success('Pengingat email ditambahkan');
 					}
 					await update();
 				};
 			}}
 		>
 			<input type="hidden" name="channel" value="email" />
+			<input type="hidden" name="frequency" value={frequency} />
 
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div class="space-y-2">
 					<Label for="rem-frequency">Frekuensi</Label>
-					<select
-						id="rem-frequency"
-						name="frequency"
-						class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-					>
-						<option value="Setiap hari">Setiap hari</option>
-						<option value="Setiap Senin">Setiap Senin</option>
-						<option value="Senin & Kamis">Senin & Kamis</option>
-						<option value="Setiap akhir pekan">Setiap akhir pekan</option>
-					</select>
+					<Select.Root type="single" bind:value={frequency}>
+						<Select.Trigger id="rem-frequency" class="w-full">
+							{frequency}
+						</Select.Trigger>
+						<Select.Content>
+							{#each FREQUENCIES as item (item)}
+								<Select.Item value={item} label={item} />
+							{/each}
+						</Select.Content>
+					</Select.Root>
 				</div>
 
 				<div class="space-y-2">

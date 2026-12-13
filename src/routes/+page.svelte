@@ -83,17 +83,20 @@
 				<Button href={resolve('/(auth)/register')} size="sm">Mulai gratis</Button>
 			</div>
 
-			<button
-				class="rounded-lg p-2 hover:bg-muted md:hidden"
-				aria-label="Buka menu"
-				onclick={() => (menuOpen = !menuOpen)}
-			>
-				{#if menuOpen}
-					<X size={20} />
-				{:else}
-					<Menu size={20} />
-				{/if}
-			</button>
+			<div class="flex items-center gap-1 md:hidden">
+				<ThemeToggle />
+				<button
+					class="rounded-lg p-2 hover:bg-muted"
+					aria-label="Buka menu"
+					onclick={() => (menuOpen = !menuOpen)}
+				>
+					{#if menuOpen}
+						<X size={20} />
+					{:else}
+						<Menu size={20} />
+					{/if}
+				</button>
+			</div>
 		</div>
 
 		{#if menuOpen}

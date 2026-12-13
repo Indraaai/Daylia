@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { Plus } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
@@ -39,6 +40,7 @@
 					submitting = false;
 					if (result.type === 'success') {
 						open = false;
+						toast.success('Catatan progres disimpan');
 					}
 					await update();
 				};

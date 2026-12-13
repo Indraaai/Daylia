@@ -32,10 +32,45 @@ export const load: PageServerLoad = async ({ locals }) => {
 		container.goalRepo.listArchivedByUser(locals.user.id)
 	]);
 
+	const today = new Date();
+	today.setHours(0, 0, 0, 0);
+
+	const upcoming = activeGoals
+		.filter((g) => Boolean(g.targetDate))
+		.map((g) => {
+			const target = new Date(`${g.targetDate}T00:00:00`);
+			const diffDays = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+			return { goal: g, diffDays };
+		})
+		.filter((item) => item.diffDays <= 3)
+		.sort((a, b) => a.diffDays - b.diffDays)
+		.slice(0, 3);
+
+	const focusGoals = await Promise.all(
+		upcoming.map(async ({ goal, diffDays }) => {
+			const milestones = await container.milestoneRepo.listByGoalWithSteps(goal.id);
+			const totalSteps = milestones.reduce((sum, m) => sum + m.steps.length, 0);
+			const doneSteps = milestones.reduce(
+				(sum, m) => sum + m.steps.filter((s) => s.isDone).length,
+				0
+			);
+			return {
+				id: goal.id,
+				title: goal.title,
+				category: goal.category,
+				targetDate: goal.targetDate!,
+				diffDays,
+				totalSteps,
+				remainingSteps: totalSteps - doneSteps
+			};
+		})
+	);
+
 	return {
 		activeGoals,
 		completedGoals,
-		archivedGoals
+		archivedGoals,
+		focusGoals
 	};
 };
 

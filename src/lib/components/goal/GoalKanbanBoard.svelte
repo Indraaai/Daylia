@@ -2,6 +2,7 @@
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
+	import { toast } from 'svelte-sonner';
 	import { Archive, Calendar, CheckCircle2, GripVertical, RotateCcw } from '@lucide/svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -77,6 +78,9 @@
 
 			if (res.ok) {
 				await invalidateAll();
+				toast.success('Status target diperbarui');
+			} else {
+				toast.error('Gagal memindahkan target');
 			}
 		} finally {
 			movingId = null;

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
+	import { toast } from 'svelte-sonner';
 	import { Archive, Calendar, CheckCircle2, RotateCcw, Sparkles, Trash2 } from '@lucide/svelte';
 	import { Badge } from '#lib/components/ui/badge/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
@@ -60,7 +61,16 @@
 	<Card.Footer class="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
 		<div class="flex flex-wrap items-center gap-2">
 			{#if goal.status === 'active'}
-				<form method="POST" action="?/updateStatus" use:enhance>
+				<form
+					method="POST"
+					action="?/updateStatus"
+					use:enhance={() => {
+						return async ({ result, update }) => {
+							if (result.type === 'success') toast.success('Target ditandai selesai!');
+							await update();
+						};
+					}}
+				>
 					<input type="hidden" name="id" value={goal.id} />
 					<input type="hidden" name="status" value="completed" />
 					<Button type="submit" variant="outline" size="sm">
@@ -69,7 +79,16 @@
 					</Button>
 				</form>
 
-				<form method="POST" action="?/updateStatus" use:enhance>
+				<form
+					method="POST"
+					action="?/updateStatus"
+					use:enhance={() => {
+						return async ({ result, update }) => {
+							if (result.type === 'success') toast.success('Target dipindahkan ke arsip');
+							await update();
+						};
+					}}
+				>
 					<input type="hidden" name="id" value={goal.id} />
 					<input type="hidden" name="status" value="archived" />
 					<Button type="submit" variant="ghost" size="sm">
@@ -78,7 +97,16 @@
 					</Button>
 				</form>
 			{:else}
-				<form method="POST" action="?/updateStatus" use:enhance>
+				<form
+					method="POST"
+					action="?/updateStatus"
+					use:enhance={() => {
+						return async ({ result, update }) => {
+							if (result.type === 'success') toast.success('Target diaktifkan kembali');
+							await update();
+						};
+					}}
+				>
 					<input type="hidden" name="id" value={goal.id} />
 					<input type="hidden" name="status" value="active" />
 					<Button type="submit" variant="outline" size="sm">
@@ -89,7 +117,16 @@
 			{/if}
 		</div>
 
-		<form method="POST" action="?/delete" use:enhance>
+		<form
+			method="POST"
+			action="?/delete"
+			use:enhance={() => {
+				return async ({ result, update }) => {
+					if (result.type === 'success') toast.success('Target dihapus');
+					await update();
+				};
+			}}
+		>
 			<input type="hidden" name="id" value={goal.id} />
 			<Button
 				type="submit"

@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { Pencil } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Dialog from '#lib/components/ui/dialog/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
+	import * as Select from '#lib/components/ui/select/index.ts';
 	import { Textarea } from '#lib/components/ui/textarea/index.ts';
 	import { GOAL_CATEGORIES } from '#lib/constants/categories.ts';
 	import type { Goal } from '#lib/server/domain/goal/goal.entity.ts';
@@ -13,6 +15,13 @@
 
 	let open = $state(false);
 	let submitting = $state(false);
+	let category = $state('');
+
+	$effect(() => {
+		if (open) {
+			category = goal.category ?? '';
+		}
+	});
 </script>
 
 <Dialog.Root bind:open>
@@ -43,6 +52,7 @@
 					submitting = false;
 					if (result.type === 'success') {
 						open = false;
+						toast.success('Target berhasil diperbarui');
 					}
 					await update();
 				};
@@ -56,20 +66,21 @@
 			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div class="space-y-2">
 					<Label for="edit-goal-category">Kategori</Label>
-					<select
-						id="edit-goal-category"
-						name="category"
-						value={goal.category ?? ''}
-						class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs ring-offset-background focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-					>
-						<option value="">Pilih kategori (opsional)</option>
-						{#each GOAL_CATEGORIES as cat (cat)}
-							<option value={cat}>{cat}</option>
-						{/each}
-						{#if goal.category && !GOAL_CATEGORIES.includes(goal.category as (typeof GOAL_CATEGORIES)[number])}
-							<option value={goal.category}>{goal.category}</option>
-						{/if}
-					</select>
+					<input type="hidden" name="category" value={category} />
+					<Select.Root type="single" bind:value={category}>
+						<Select.Trigger id="edit-goal-category" class="w-full">
+							{category || 'Pilih kategori (opsional)'}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="" label="Tanpa kategori" />
+							{#each GOAL_CATEGORIES as cat (cat)}
+								<Select.Item value={cat} label={cat} />
+							{/each}
+							{#if goal.category && !GOAL_CATEGORIES.includes(goal.category as (typeof GOAL_CATEGORIES)[number])}
+								<Select.Item value={goal.category} label={goal.category} />
+							{/if}
+						</Select.Content>
+					</Select.Root>
 				</div>
 
 				<div class="space-y-2">

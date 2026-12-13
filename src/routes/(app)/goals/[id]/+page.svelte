@@ -31,6 +31,13 @@
 
 	let activeTab = $state<'milestones' | 'logs' | 'reminders'>('milestones');
 
+	const statusLabel: Record<string, string> = {
+		active: 'Aktif',
+		completed: 'Selesai',
+		archived: 'Diarsipkan',
+		cancelled: 'Dibatalkan'
+	};
+
 	let totalSteps = $derived(data.milestones.reduce((sum, m) => sum + m.steps.length, 0));
 	let doneSteps = $derived(
 		data.milestones.reduce((sum, m) => sum + m.steps.filter((s) => s.isDone).length, 0)
@@ -56,32 +63,24 @@
 		</Alert.Root>
 	{/if}
 
-	<Card.Root>
-		<Card.Header class="space-y-3">
+	<Card.Root class="gap-4 pt-4 pb-0 sm:pt-5">
+		<Card.Header class="space-y-2.5 px-4 sm:px-6">
 			<div class="flex flex-wrap items-center justify-between gap-2">
-				<div class="flex flex-wrap items-center gap-2">
+				<div class="flex flex-wrap items-center gap-1.5">
 					<Badge variant={data.goal.status === 'active' ? 'default' : 'secondary'}>
-						{data.goal.status}
+						{statusLabel[data.goal.status] ?? data.goal.status}
 					</Badge>
 					{#if data.goal.category}
 						<Badge variant="outline">{data.goal.category}</Badge>
 					{/if}
 				</div>
 
-				<div class="flex flex-wrap items-center gap-2">
-					{#if data.goal.targetDate}
-						<span class="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
-							<Calendar class="size-4" />
-							Target: {data.goal.targetDate}
-						</span>
-					{/if}
-					<EditGoalDialog goal={data.goal} />
-					<GoogleCalendarButton
-						title={`[Goal] ${data.goal.title}`}
-						details={data.goal.description ?? data.goal.motivation}
-						date={data.goal.targetDate}
-					/>
-				</div>
+				{#if data.goal.targetDate}
+					<span class="flex items-center gap-1.5 text-xs text-muted-foreground">
+						<Calendar class="size-3.5" />
+						{data.goal.targetDate}
+					</span>
+				{/if}
 			</div>
 
 			<Card.Title class="text-xl font-bold tracking-tight sm:text-2xl">
@@ -95,7 +94,7 @@
 			{/if}
 		</Card.Header>
 
-		<Card.Content class="space-y-4">
+		<Card.Content class="space-y-4 px-4 sm:px-6">
 			{#if data.goal.motivation}
 				<div class="flex items-start gap-2.5 rounded-lg border bg-muted/50 px-3.5 py-2.5 text-sm">
 					<Sparkles class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -118,6 +117,17 @@
 				</div>
 			</div>
 		</Card.Content>
+
+		<Card.Footer
+			class="flex flex-wrap items-center justify-between gap-2 border-t px-4 pb-3 sm:px-6 sm:pb-4 [.border-t]:pt-3"
+		>
+			<EditGoalDialog goal={data.goal} />
+			<GoogleCalendarButton
+				title={`[Goal] ${data.goal.title}`}
+				details={data.goal.description ?? data.goal.motivation}
+				date={data.goal.targetDate}
+			/>
+		</Card.Footer>
 	</Card.Root>
 
 	<div class="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 sm:inline-flex">

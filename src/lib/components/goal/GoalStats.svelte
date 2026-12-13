@@ -23,7 +23,9 @@
 	<Card.Root class="gap-1.5 py-3.5 sm:py-4">
 		<Card.Header class="flex flex-row items-center justify-between space-y-0 px-4 py-0">
 			<Card.Title class="text-xs font-medium sm:text-sm">Target Aktif</Card.Title>
-			<Target class="size-4 text-muted-foreground" />
+			<span class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+				<Target class="size-4" />
+			</span>
 		</Card.Header>
 		<Card.Content class="px-4 py-0">
 			<div class="text-xl font-bold sm:text-2xl">{activeGoals.length}</div>
@@ -34,7 +36,11 @@
 	<Card.Root class="gap-1.5 py-3.5 sm:py-4">
 		<Card.Header class="flex flex-row items-center justify-between space-y-0 px-4 py-0">
 			<Card.Title class="text-xs font-medium sm:text-sm">Diarsipkan</Card.Title>
-			<Archive class="size-4 text-muted-foreground" />
+			<span
+				class="flex size-7 items-center justify-center rounded-lg bg-muted text-muted-foreground"
+			>
+				<Archive class="size-4" />
+			</span>
 		</Card.Header>
 		<Card.Content class="px-4 py-0">
 			<div class="text-xl font-bold sm:text-2xl">{archivedCount}</div>
@@ -45,7 +51,11 @@
 	<Card.Root class="col-span-2 gap-1.5 py-3.5 sm:col-span-1 sm:py-4">
 		<Card.Header class="flex flex-row items-center justify-between space-y-0 px-4 py-0">
 			<Card.Title class="text-xs font-medium sm:text-sm">Tenggat Terdekat</Card.Title>
-			<CalendarClock class="size-4 text-muted-foreground" />
+			<span
+				class="flex size-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400"
+			>
+				<CalendarClock class="size-4" />
+			</span>
 		</Card.Header>
 		<Card.Content class="px-4 py-0">
 			<div class="text-xl font-bold sm:text-2xl">{nearestTarget ?? '—'}</div>

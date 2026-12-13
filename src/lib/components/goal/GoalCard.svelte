@@ -18,8 +18,8 @@
 	};
 </script>
 
-<Card.Root class="flex flex-col justify-between transition-shadow hover:shadow-md">
-	<Card.Header class="space-y-3">
+<Card.Root class="flex flex-col justify-between gap-3 pt-4 pb-0 transition-shadow hover:shadow-md">
+	<Card.Header class="space-y-2.5 px-4">
 		<div class="flex flex-wrap items-start justify-between gap-2">
 			<div class="flex flex-wrap items-center gap-1.5">
 				<Badge variant={goal.status === 'active' ? 'default' : 'secondary'}>
@@ -49,16 +49,18 @@
 		{/if}
 	</Card.Header>
 
-	<Card.Content class="space-y-3">
-		{#if goal.motivation}
+	{#if goal.motivation}
+		<Card.Content class="px-4">
 			<div class="flex items-start gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-xs">
 				<Sparkles class="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
 				<p class="text-muted-foreground italic">"{goal.motivation}"</p>
 			</div>
-		{/if}
-	</Card.Content>
+		</Card.Content>
+	{/if}
 
-	<Card.Footer class="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+	<Card.Footer
+		class="flex flex-wrap items-center justify-between gap-2 border-t px-4 pb-3 [.border-t]:pt-3"
+	>
 		<div class="flex flex-wrap items-center gap-2">
 			{#if goal.status === 'active'}
 				<form

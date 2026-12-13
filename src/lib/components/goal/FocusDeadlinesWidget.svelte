@@ -24,10 +24,12 @@
 </script>
 
 {#if items.length > 0}
-	<Card.Root class="border-primary/25 bg-primary/[0.03]">
-		<Card.Header class="pb-3">
+	<Card.Root class="gap-3 border-primary/20 bg-primary/[0.03] py-4">
+		<Card.Header class="px-4 pb-0">
 			<div class="flex items-center gap-2">
-				<Flame class="size-4 text-primary" />
+				<span class="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary">
+					<Flame class="size-3.5" />
+				</span>
 				<Card.Title class="text-sm font-semibold sm:text-base">Fokus & Tenggat Terdekat</Card.Title>
 			</div>
 			<Card.Description class="text-xs">

@@ -135,9 +135,9 @@
 	<main class="relative z-10">
 		<section class="mx-auto max-w-6xl px-5 pt-20 pb-20 text-center lg:px-8 lg:pt-28 lg:pb-28">
 			<div
-				class="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm"
+				class="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm"
 			>
-				<span class="size-1.5 rounded-full bg-foreground"></span>
+				<span class="size-1.5 rounded-full bg-primary"></span>
 				Rencanakan lebih baik, jalani lebih konsisten
 			</div>
 
@@ -272,7 +272,9 @@
 
 			<div class="mt-12 grid gap-4 md:grid-cols-3">
 				<div class="rounded-2xl border bg-card p-6">
-					<div class="flex size-10 items-center justify-center rounded-xl bg-muted">
+					<div
+						class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
+					>
 						<Target size={19} />
 					</div>
 					<h3 class="mt-5 font-semibold">Tujuan yang jelas</h3>
@@ -282,7 +284,9 @@
 				</div>
 
 				<div class="rounded-2xl border bg-card p-6">
-					<div class="flex size-10 items-center justify-center rounded-xl bg-muted">
+					<div
+						class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
+					>
 						<Layers3 size={19} />
 					</div>
 					<h3 class="mt-5 font-semibold">Langkah yang terarah</h3>
@@ -292,7 +296,9 @@
 				</div>
 
 				<div class="rounded-2xl border bg-card p-6">
-					<div class="flex size-10 items-center justify-center rounded-xl bg-muted">
+					<div
+						class="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary"
+					>
 						<Gauge size={19} />
 					</div>
 					<h3 class="mt-5 font-semibold">Progres yang terlihat</h3>

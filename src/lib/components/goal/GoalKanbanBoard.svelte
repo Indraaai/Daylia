@@ -24,9 +24,24 @@
 	let movingId = $state<string | null>(null);
 
 	const columns = $derived([
-		{ key: 'active' as const, title: 'Aktif', items: activeGoals },
-		{ key: 'completed' as const, title: 'Selesai', items: completedGoals },
-		{ key: 'archived' as const, title: 'Diarsipkan', items: archivedGoals }
+		{
+			key: 'active' as const,
+			title: 'Aktif',
+			items: activeGoals,
+			dot: 'bg-primary'
+		},
+		{
+			key: 'completed' as const,
+			title: 'Selesai',
+			items: completedGoals,
+			dot: 'bg-emerald-500'
+		},
+		{
+			key: 'archived' as const,
+			title: 'Diarsipkan',
+			items: archivedGoals,
+			dot: 'bg-muted-foreground/50'
+		}
 	]);
 
 	function handleDragStart(e: DragEvent, id: string, from: GoalStatus) {
@@ -94,7 +109,7 @@
 			role="region"
 			aria-label={`Kolom ${col.title}`}
 			class={[
-				'flex flex-col gap-3 rounded-xl border bg-muted/30 p-3 transition-colors sm:p-4',
+				'flex flex-col gap-3 rounded-xl border bg-muted/35 p-3.5 transition-colors sm:p-4',
 				dragOverColumn === col.key ? 'bg-primary/5 ring-2 ring-primary/50' : ''
 			]}
 			ondragover={(e) => handleDragOver(e, col.key)}
@@ -102,7 +117,10 @@
 			ondrop={(e) => handleDrop(e, col.key)}
 		>
 			<div class="flex items-center justify-between">
-				<h3 class="text-sm font-semibold">{col.title}</h3>
+				<div class="flex items-center gap-2">
+					<span class={['size-2 rounded-full', col.dot]}></span>
+					<h3 class="text-sm font-semibold">{col.title}</h3>
+				</div>
 				<Badge variant="secondary">{col.items.length}</Badge>
 			</div>
 
@@ -123,8 +141,8 @@
 								draggedGoal?.id === item.id || movingId === item.id ? 'opacity-50' : ''
 							]}
 						>
-							<Card.Root class="shadow-xs">
-								<Card.Header class="space-y-2 p-3.5 pb-2">
+							<Card.Root class="gap-2.5 pt-3.5 pb-0 shadow-xs">
+								<Card.Header class="space-y-1.5 px-3.5 py-0">
 									<div class="flex flex-wrap items-center justify-between gap-1.5">
 										<div class="flex flex-wrap items-center gap-1.5">
 											<GripVertical class="size-3.5 shrink-0 text-muted-foreground" />
@@ -146,12 +164,24 @@
 									</Card.Title>
 								</Card.Header>
 
-								<Card.Footer class="flex flex-wrap gap-1.5 p-3.5 pt-2">
+								<Card.Footer
+									class="grid grid-cols-2 gap-2 border-t px-3.5 pb-3 sm:flex sm:flex-wrap [.border-t]:pt-2.5"
+								>
 									{#if col.key !== 'completed'}
-										<form method="POST" action="?/updateStatus" use:enhance>
+										<form
+											method="POST"
+											action="?/updateStatus"
+											class="w-full sm:w-auto"
+											use:enhance
+										>
 											<input type="hidden" name="id" value={item.id} />
 											<input type="hidden" name="status" value="completed" />
-											<Button type="submit" variant="outline" size="sm" class="h-7 px-2 text-xs">
+											<Button
+												type="submit"
+												variant="outline"
+												size="sm"
+												class="h-8 w-full px-2 text-xs sm:h-7 sm:w-auto"
+											>
 												<CheckCircle2 class="mr-1 size-3" />
 												Selesai
 											</Button>
@@ -159,10 +189,20 @@
 									{/if}
 
 									{#if col.key !== 'active'}
-										<form method="POST" action="?/updateStatus" use:enhance>
+										<form
+											method="POST"
+											action="?/updateStatus"
+											class="w-full sm:w-auto"
+											use:enhance
+										>
 											<input type="hidden" name="id" value={item.id} />
 											<input type="hidden" name="status" value="active" />
-											<Button type="submit" variant="outline" size="sm" class="h-7 px-2 text-xs">
+											<Button
+												type="submit"
+												variant="outline"
+												size="sm"
+												class="h-8 w-full px-2 text-xs sm:h-7 sm:w-auto"
+											>
 												<RotateCcw class="mr-1 size-3" />
 												Aktifkan
 											</Button>
@@ -170,10 +210,20 @@
 									{/if}
 
 									{#if col.key !== 'archived'}
-										<form method="POST" action="?/updateStatus" use:enhance>
+										<form
+											method="POST"
+											action="?/updateStatus"
+											class="w-full sm:w-auto"
+											use:enhance
+										>
 											<input type="hidden" name="id" value={item.id} />
 											<input type="hidden" name="status" value="archived" />
-											<Button type="submit" variant="ghost" size="sm" class="h-7 px-2 text-xs">
+											<Button
+												type="submit"
+												variant="outline"
+												size="sm"
+												class="h-8 w-full px-2 text-xs sm:h-7 sm:w-auto"
+											>
 												<Archive class="mr-1 size-3" />
 												Arsipkan
 											</Button>

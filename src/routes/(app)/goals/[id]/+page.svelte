@@ -21,6 +21,7 @@
 	import { Separator } from '#lib/components/ui/separator/index.ts';
 	import CreateMilestoneDialog from '#lib/components/goal/CreateMilestoneDialog.svelte';
 	import EditGoalDialog from '#lib/components/goal/EditGoalDialog.svelte';
+	import GoogleCalendarButton from '#lib/components/goal/GoogleCalendarButton.svelte';
 	import GoalLogSection from '#lib/components/goal/GoalLogSection.svelte';
 	import GoalReminderSection from '#lib/components/goal/GoalReminderSection.svelte';
 	import type { ActionData, PageData } from './$types';
@@ -74,6 +75,11 @@
 						</span>
 					{/if}
 					<EditGoalDialog goal={data.goal} />
+					<GoogleCalendarButton
+						title={`[Goal] ${data.goal.title}`}
+						details={data.goal.description ?? data.goal.motivation}
+						date={data.goal.targetDate}
+					/>
 				</div>
 			</div>
 
@@ -183,18 +189,26 @@
 										</div>
 									</div>
 
-									<form method="POST" action="?/deleteMilestone" use:enhance>
-										<input type="hidden" name="milestoneId" value={ms.id} />
-										<Button
-											type="submit"
-											variant="ghost"
-											size="icon"
-											class="size-8 text-muted-foreground hover:text-destructive"
-											aria-label="Hapus milestone"
-										>
-											<Trash2 class="size-4" />
-										</Button>
-									</form>
+									<div class="flex items-center gap-1">
+										<GoogleCalendarButton
+											title={`[Milestone] ${ms.title}`}
+											details={`Target: ${data.goal.title}`}
+											date={ms.dueDate ?? data.goal.targetDate}
+											compact
+										/>
+										<form method="POST" action="?/deleteMilestone" use:enhance>
+											<input type="hidden" name="milestoneId" value={ms.id} />
+											<Button
+												type="submit"
+												variant="ghost"
+												size="icon"
+												class="size-8 text-muted-foreground hover:text-destructive"
+												aria-label="Hapus milestone"
+											>
+												<Trash2 class="size-4" />
+											</Button>
+										</form>
+									</div>
 								</div>
 							</Card.Header>
 
@@ -268,6 +282,6 @@
 	{:else if activeTab === 'logs'}
 		<GoalLogSection logs={data.logs} />
 	{:else}
-		<GoalReminderSection reminders={data.reminders} />
+		<GoalReminderSection reminders={data.reminders} goalTitle={data.goal.title} />
 	{/if}
 </div>

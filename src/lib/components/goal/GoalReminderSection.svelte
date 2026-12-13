@@ -5,9 +5,10 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import CreateReminderDialog from '#lib/components/goal/CreateReminderDialog.svelte';
+	import GoogleCalendarButton from '#lib/components/goal/GoogleCalendarButton.svelte';
 	import type { Reminder } from '#lib/server/domain/reminder/reminder.entity.ts';
 
-	let { reminders }: { reminders: Reminder[] } = $props();
+	let { reminders, goalTitle = '' }: { reminders: Reminder[]; goalTitle?: string } = $props();
 </script>
 
 <div class="space-y-4">
@@ -45,7 +46,12 @@
 							<p class="text-sm font-medium">{item.schedule}</p>
 						</div>
 
-						<div class="flex items-center gap-2">
+						<div class="flex flex-wrap items-center gap-2">
+							<GoogleCalendarButton
+								title={goalTitle ? `Pengingat: ${goalTitle}` : 'Pengingat Goals Tracker'}
+								details={`Jadwal: ${item.schedule} (${item.channel})`}
+								compact
+							/>
 							<form method="POST" action="?/toggleReminder" use:enhance>
 								<input type="hidden" name="reminderId" value={item.id} />
 								<input type="hidden" name="isActive" value={String(item.isActive)} />

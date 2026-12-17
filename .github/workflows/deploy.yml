@@ -28,6 +28,10 @@ jobs:
 
       - name: Build application
         run: bun run build
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ORIGIN: ${{ secrets.ORIGIN }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
 
       - name: Package build artifact
         run: tar -czf deploy-bundle.tar.gz build package.json bun.lock

@@ -80,5 +80,5 @@ jobs:
             tar -xzf deploy-bundle.tar.gz
             rm -f deploy-bundle.tar.gz
             bun install --production --frozen-lockfile
-            pm2 restart daylia || pm2 start build/index.js --name daylia --interpreter bun
+            pm2 restart daylia || pm2 start bun --name daylia -- run build/index.js
             pm2 save

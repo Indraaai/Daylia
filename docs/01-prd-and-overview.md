@@ -9,7 +9,7 @@
 - **Pelajar / Mahasiswa**: Melacak target belajar, proyek kuliah, dan kebiasaan harian.
 - **Profesional / Developer**: Mengelola target karier, sertifikasi, dan proyek sampingan.
 - **Pengguna Umum**: Mengatur target kesehatan, keuangan, maupun rutinitas pribadi.
-i
+  i
 
 ## 3. Ruang Lingkup Fitur (Scope)
 

@@ -46,6 +46,7 @@ Membangun satu ruang kerja pribadi yang **sederhana namun terstruktur** untuk me
 | [02. System Architecture & Standards](docs/02-architecture.md) | Pola _Clean/Layered Architecture_, struktur folder, aturan import (`#lib/*`), dan boundary ESLint.           | ✅ Lengkap |
 | [03. Database Schema Design](docs/03-database-schema.md)       | Desain ERD dan skema PostgreSQL + Drizzle ORM (`goal`, `milestone`, `step`, `goal_log`, `reminder`, `auth`). | ✅ Lengkap |
 | [04. Tech Stack & Tooling](docs/04-tech-stack.md)              | Rincian teknologi frontend, backend, database, validasi, dan tooling yang digunakan.                         | ✅ Lengkap |
+| [05. Panduan Deploy VPS](docs/05-deploy-vps.md)                | Panduan deploy otomatis ke VPS dengan build di GitHub Actions, Nginx, SSL, dan PM2.                          | ✅ Lengkap |
 
 ---
 
@@ -59,6 +60,8 @@ Membangun satu ruang kerja pribadi yang **sederhana namun terstruktur** untuk me
 ### 2. Instalasi & Konfigurasi
 
 ```bash
+git clone https://github.com/Indraaai/Daylia.git
+cd Daylia
 bun install
 ```
 

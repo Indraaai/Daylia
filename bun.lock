@@ -5,6 +5,7 @@
     "": {
       "name": "daylia",
       "dependencies": {
+        "drizzle-kit": "^0.31.11",
         "drizzle-orm": "^0.45.4",
         "lenis": "^1.3.30",
         "postgres": "^4.1.1",
@@ -32,7 +33,6 @@
         "better-auth": "^1.7.25",
         "bits-ui": "^2.20.0",
         "cn": "^0.5.0",
-        "drizzle-kit": "^0.31.11",
         "eslint": "^10.15.0",
         "eslint-config-prettier": "^10.1.8",
         "eslint-plugin-svelte": "^3.24.1",

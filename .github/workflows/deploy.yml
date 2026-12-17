@@ -34,7 +34,7 @@ jobs:
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
 
       - name: Package build artifact
-        run: tar -czf deploy-bundle.tar.gz build package.json bun.lock
+        run: tar -czf deploy-bundle.tar.gz build package.json bun.lock drizzle.config.ts src/lib/server/db
 
       - name: Upload build artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -76,9 +76,10 @@ jobs:
             set -e
             export PATH="$HOME/.bun/bin:$PATH"
             cd "${{ secrets.VPS_APP_DIR }}"
-            rm -rf build
+            rm -rf build src/lib/server/db
             tar -xzf deploy-bundle.tar.gz
             rm -f deploy-bundle.tar.gz
             bun install --production --frozen-lockfile
+            bunx drizzle-kit@0.31.11 push --force
             pm2 restart daylia || pm2 start bun --name daylia -- run build/index.js
             pm2 save

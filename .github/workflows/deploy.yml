@@ -80,6 +80,6 @@ jobs:
             tar -xzf deploy-bundle.tar.gz
             rm -f deploy-bundle.tar.gz
             bun install --production --frozen-lockfile
-            bunx drizzle-kit@0.31.11 push --force
+            NODE_PATH="$PWD/node_modules" bunx drizzle-kit@0.31.11 push --force
             pm2 restart daylia || pm2 start bun --name daylia -- run build/index.js
             pm2 save

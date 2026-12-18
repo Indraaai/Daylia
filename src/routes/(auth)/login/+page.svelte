@@ -22,6 +22,9 @@
 		content="Masuk ke akun DAILYA untuk memantau target, milestone, kolaborasi tim, dan progres harianmu."
 	/>
 	<link rel="canonical" href="https://dailya.my.id/login" />
+	<meta property="og:image" content="https://dailya.my.id/og-image.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:image" content="https://dailya.my.id/og-image.png" />
 </svelte:head>
 
 <AuthCard

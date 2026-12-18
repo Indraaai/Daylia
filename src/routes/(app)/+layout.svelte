@@ -17,6 +17,10 @@
 	} = $props();
 </script>
 
+<svelte:head>
+	<meta name="robots" content="noindex, nofollow" />
+</svelte:head>
+
 <div class="min-h-screen bg-muted/20">
 	<header class="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
 		<div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">

@@ -17,6 +17,11 @@
 
 <svelte:head>
 	<title>Daftar — DAILYA</title>
+	<meta
+		name="description"
+		content="Daftar akun DAILYA gratis untuk mulai menyusun target, milestone, dan kolaborasi bersama teman."
+	/>
+	<link rel="canonical" href="https://dailya.my.id/register" />
 </svelte:head>
 
 <AuthCard

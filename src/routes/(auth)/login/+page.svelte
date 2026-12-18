@@ -17,6 +17,11 @@
 
 <svelte:head>
 	<title>Masuk — DAILYA</title>
+	<meta
+		name="description"
+		content="Masuk ke akun DAILYA untuk memantau target, milestone, kolaborasi tim, dan progres harianmu."
+	/>
+	<link rel="canonical" href="https://dailya.my.id/login" />
 </svelte:head>
 
 <AuthCard

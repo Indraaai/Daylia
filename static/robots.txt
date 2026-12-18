@@ -1,3 +1,10 @@
-# allow crawling everything by default
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /dashboard
+Disallow: /goals
+Disallow: /admin
+Disallow: /invite
+Disallow: /logout
+Disallow: /api/
+
+Sitemap: https://dailya.my.id/sitemap.xml

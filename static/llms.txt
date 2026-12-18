@@ -1,0 +1,19 @@
+# DAILYA
+
+> Daily clarity for meaningful goals. Aplikasi pelacak target, milestone, kolaborasi tim kecil, dan pengingat harian berbasis web.
+
+DAILYA adalah aplikasi produktivitas dan goal tracker gratis berbahasa Indonesia yang membantu individu maupun teman kolaborasi memecah target jangka menengah dan panjang menjadi milestone, langkah harian (checklist), jurnal progres, serta pengingat email terjadwal.
+
+## Fitur Utama
+
+- **Milestone & Langkah Harian**: Pecah target besar menjadi milestone dengan tenggat waktu, checklist langkah, dan perhitungan progres otomatis.
+- **Kolaborasi Target**: Undang teman melalui email atau tautan undangan aman untuk menyelesaikan target bersama.
+- **Dashboard & Papan Kanban**: Pantau target berdasarkan status (Aktif, Selesai, Diarsipkan) dengan pencarian cepat, filter kategori, dan drag-and-drop.
+- **Jurnal Progres**: Catat perkembangan, hambatan, dan langkah berikutnya pada setiap target.
+- **Pengingat Email Terjadwal & Kalender**: Atur jadwal pengingat email harian/mingguan (WIB) serta ekspor tenggat ke Google Calendar atau `.ics`.
+
+## Tautan Penting
+
+- Halaman Utama: https://dailya.my.id/
+- Daftar Akun: https://dailya.my.id/register
+- Masuk: https://dailya.my.id/login

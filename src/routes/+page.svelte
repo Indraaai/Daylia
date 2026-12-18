@@ -140,14 +140,74 @@
 			text: 'Pantau lewat Kanban, catat jurnal harian, terima pengingat email, atau capai bersama teman.'
 		}
 	];
+
+	const structuredData = JSON.stringify({
+		'@context': 'https://schema.org',
+		'@graph': [
+			{
+				'@type': 'SoftwareApplication',
+				name: 'DAILYA',
+				url: 'https://dailya.my.id',
+				applicationCategory: 'ProductivityApplication',
+				operatingSystem: 'Web',
+				inLanguage: 'id',
+				description:
+					'Aplikasi goal tracker dan manajemen target harian untuk menyusun milestone, kolaborasi tim kecil, jurnal progres, papan Kanban, dan pengingat email terjadwal.',
+				offers: {
+					'@type': 'Offer',
+					price: '0',
+					priceCurrency: 'IDR'
+				}
+			},
+			{
+				'@type': 'FAQPage',
+				mainEntity: faqs.map((item) => ({
+					'@type': 'Question',
+					name: item.question,
+					acceptedAnswer: {
+						'@type': 'Answer',
+						text: item.answer
+					}
+				}))
+			}
+		]
+	}).replaceAll('<', '\\u003c');
+
+	const jsonLdTag = `<script type="application/ld+json">${structuredData}<` + `/script>`;
 </script>
 
 <svelte:head>
 	<title>DAILYA — Daily Clarity for Meaningful Goals</title>
 	<meta
 		name="description"
-		content="DAILYA membantu kamu menyusun milestone, berkolaborasi dengan teman, dan menjaga konsistensi eksekusi harian."
+		content="DAILYA adalah aplikasi goal tracker untuk menyusun milestone, kolaborasi target bersama teman, papan Kanban, jurnal progres, dan pengingat email terjadwal."
 	/>
+	<meta
+		name="keywords"
+		content="goal tracker indonesia, pelacak target, manajemen target harian, milestone tracker, kanban target, aplikasi produktivitas, dailya"
+	/>
+	<meta name="robots" content="index, follow" />
+	<link rel="canonical" href="https://dailya.my.id/" />
+
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="DAILYA" />
+	<meta property="og:locale" content="id_ID" />
+	<meta property="og:url" content="https://dailya.my.id/" />
+	<meta property="og:title" content="DAILYA — Daily Clarity for Meaningful Goals" />
+	<meta
+		property="og:description"
+		content="Ubah target besar menjadi ritme harian. Susun milestone, kolaborasi bersama teman, pantau di Kanban, dan terima pengingat email terjadwal."
+	/>
+
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="DAILYA — Daily Clarity for Meaningful Goals" />
+	<meta
+		name="twitter:description"
+		content="Aplikasi goal tracker untuk menyusun milestone, berkolaborasi dengan teman, dan menjaga konsistensi eksekusi harian."
+	/>
+
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+	{@html jsonLdTag}
 </svelte:head>
 
 <div class="min-h-screen overflow-hidden bg-background text-foreground">

@@ -91,30 +91,47 @@ export class DrizzleGoalMemberRepository implements GoalMemberRepository {
 	}
 
 	async acceptInvite(inviteId: string, userId: string): Promise<string | null> {
-		const [invite] = await db.select().from(goalInvite).where(eq(goalInvite.id, inviteId)).limit(1);
+		return db.transaction(async (tx) => {
+			const [invite] = await tx
+				.select()
+				.from(goalInvite)
+				.where(and(eq(goalInvite.id, inviteId), eq(goalInvite.status, 'pending')))
+				.limit(1);
 
-		if (!invite) return null;
+			if (!invite) return null;
 
-		await db.update(goalInvite).set({ status: 'accepted' }).where(eq(goalInvite.id, inviteId));
+			await tx.update(goalInvite).set({ status: 'accepted' }).where(eq(goalInvite.id, inviteId));
 
-		const [existing] = await db
-			.select({ id: goalMember.id })
-			.from(goalMember)
-			.where(and(eq(goalMember.goalId, invite.goalId), eq(goalMember.userId, userId)))
-			.limit(1);
+			const [targetGoal] = await tx
+				.select({ userId: goal.userId })
+				.from(goal)
+				.where(eq(goal.id, invite.goalId))
+				.limit(1);
 
-		if (!existing) {
-			await db.insert(goalMember).values({
-				goalId: invite.goalId,
-				userId,
-				role: 'member'
-			});
-		}
+			if (targetGoal && targetGoal.userId !== userId) {
+				const [existing] = await tx
+					.select({ id: goalMember.id })
+					.from(goalMember)
+					.where(and(eq(goalMember.goalId, invite.goalId), eq(goalMember.userId, userId)))
+					.limit(1);
 
-		return invite.goalId;
+				if (!existing) {
+					await tx.insert(goalMember).values({
+						goalId: invite.goalId,
+						userId,
+						role: 'member'
+					});
+				}
+			}
+
+			return invite.goalId;
+		});
 	}
 
 	async declineInvite(inviteId: string): Promise<void> {
-		await db.update(goalInvite).set({ status: 'declined' }).where(eq(goalInvite.id, inviteId));
+		await db
+			.update(goalInvite)
+			.set({ status: 'declined' })
+			.where(and(eq(goalInvite.id, inviteId), eq(goalInvite.status, 'pending')));
 	}
 }

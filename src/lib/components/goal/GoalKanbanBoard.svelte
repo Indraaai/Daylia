@@ -12,12 +12,18 @@
 	let {
 		activeGoals,
 		completedGoals,
-		archivedGoals
+		archivedGoals,
+		currentUserId = ''
 	}: {
 		activeGoals: Goal[];
 		completedGoals: Goal[];
 		archivedGoals: Goal[];
+		currentUserId?: string;
 	} = $props();
+
+	function canManage(goalItem: Goal): boolean {
+		return !currentUserId || goalItem.userId === currentUserId;
+	}
 
 	let draggedGoal = $state<{ id: string; from: GoalStatus } | null>(null);
 	let dragOverColumn = $state<GoalStatus | null>(null);
@@ -122,6 +128,8 @@
 			} else {
 				toast.error('Gagal memindahkan target');
 			}
+		} catch {
+			toast.error('Terjadi kesalahan jaringan saat memindahkan target');
 		} finally {
 			movingId = null;
 		}
@@ -157,13 +165,16 @@
 			{:else}
 				<div class="space-y-3">
 					{#each col.items as item (item.id)}
+						{@const isOwner = canManage(item)}
 						<div
 							role="listitem"
-							draggable={movingId !== item.id}
-							ondragstart={(e) => handleDragStart(e, item.id, col.key)}
+							draggable={isOwner && movingId !== item.id}
+							ondragstart={(e) => isOwner && handleDragStart(e, item.id, col.key)}
 							ondragend={handleDragEnd}
 							class={[
-								'cursor-grab transition-opacity active:cursor-grabbing',
+								isOwner
+									? 'cursor-grab transition-opacity active:cursor-grabbing'
+									: 'transition-opacity',
 								draggedGoal?.id === item.id || movingId === item.id ? 'opacity-50' : ''
 							]}
 						>
@@ -176,9 +187,14 @@
 								<Card.Header class="space-y-1.5 px-3.5 py-0">
 									<div class="flex flex-wrap items-center justify-between gap-1.5">
 										<div class="flex flex-wrap items-center gap-1.5">
-											<GripVertical class="size-3.5 shrink-0 text-muted-foreground" />
+											{#if isOwner}
+												<GripVertical class="size-3.5 shrink-0 text-muted-foreground" />
+											{/if}
 											{#if item.category}
 												<Badge variant="outline" class="text-[11px]">{item.category}</Badge>
+											{/if}
+											{#if !isOwner}
+												<Badge variant="secondary" class="text-[11px]">Shared</Badge>
 											{/if}
 										</div>
 										{#if item.targetDate}
@@ -198,72 +214,74 @@
 									</Card.Title>
 								</Card.Header>
 
-								<Card.Footer
-									class="relative z-10 grid grid-cols-2 gap-2 border-t px-3.5 pb-3 sm:flex sm:flex-wrap [.border-t]:pt-2.5"
-								>
-									{#if col.key !== 'completed'}
-										<form
-											method="POST"
-											action="?/updateStatus"
-											class="w-full sm:w-auto"
-											use:enhance
-										>
-											<input type="hidden" name="id" value={item.id} />
-											<input type="hidden" name="status" value="completed" />
-											<Button
-												type="submit"
-												variant="outline"
-												size="sm"
-												class="h-8 w-full px-2 text-xs hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 sm:h-7 sm:w-auto dark:hover:border-emerald-800 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-300"
+								{#if isOwner}
+									<Card.Footer
+										class="relative z-10 grid grid-cols-2 gap-2 border-t px-3.5 pb-3 sm:flex sm:flex-wrap [.border-t]:pt-2.5"
+									>
+										{#if col.key !== 'completed'}
+											<form
+												method="POST"
+												action="?/updateStatus"
+												class="w-full sm:w-auto"
+												use:enhance
 											>
-												<CheckCircle2 class="mr-1 size-3" />
-												Selesai
-											</Button>
-										</form>
-									{/if}
+												<input type="hidden" name="id" value={item.id} />
+												<input type="hidden" name="status" value="completed" />
+												<Button
+													type="submit"
+													variant="outline"
+													size="sm"
+													class="h-8 w-full px-2 text-xs hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 sm:h-7 sm:w-auto dark:hover:border-emerald-800 dark:hover:bg-emerald-950/50 dark:hover:text-emerald-300"
+												>
+													<CheckCircle2 class="mr-1 size-3" />
+													Selesai
+												</Button>
+											</form>
+										{/if}
 
-									{#if col.key !== 'active'}
-										<form
-											method="POST"
-											action="?/updateStatus"
-											class="w-full sm:w-auto"
-											use:enhance
-										>
-											<input type="hidden" name="id" value={item.id} />
-											<input type="hidden" name="status" value="active" />
-											<Button
-												type="submit"
-												variant="outline"
-												size="sm"
-												class="h-8 w-full px-2 text-xs hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 sm:h-7 sm:w-auto dark:hover:border-sky-800 dark:hover:bg-sky-950/50 dark:hover:text-sky-300"
+										{#if col.key !== 'active'}
+											<form
+												method="POST"
+												action="?/updateStatus"
+												class="w-full sm:w-auto"
+												use:enhance
 											>
-												<RotateCcw class="mr-1 size-3" />
-												Aktifkan
-											</Button>
-										</form>
-									{/if}
+												<input type="hidden" name="id" value={item.id} />
+												<input type="hidden" name="status" value="active" />
+												<Button
+													type="submit"
+													variant="outline"
+													size="sm"
+													class="h-8 w-full px-2 text-xs hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 sm:h-7 sm:w-auto dark:hover:border-sky-800 dark:hover:bg-sky-950/50 dark:hover:text-sky-300"
+												>
+													<RotateCcw class="mr-1 size-3" />
+													Aktifkan
+												</Button>
+											</form>
+										{/if}
 
-									{#if col.key !== 'archived'}
-										<form
-											method="POST"
-											action="?/updateStatus"
-											class="w-full sm:w-auto"
-											use:enhance
-										>
-											<input type="hidden" name="id" value={item.id} />
-											<input type="hidden" name="status" value="archived" />
-											<Button
-												type="submit"
-												variant="outline"
-												size="sm"
-												class="h-8 w-full px-2 text-xs hover:border-slate-300 hover:bg-slate-100 hover:text-slate-800 sm:h-7 sm:w-auto dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+										{#if col.key !== 'archived'}
+											<form
+												method="POST"
+												action="?/updateStatus"
+												class="w-full sm:w-auto"
+												use:enhance
 											>
-												<Archive class="mr-1 size-3" />
-												Arsipkan
-											</Button>
-										</form>
-									{/if}
-								</Card.Footer>
+												<input type="hidden" name="id" value={item.id} />
+												<input type="hidden" name="status" value="archived" />
+												<Button
+													type="submit"
+													variant="outline"
+													size="sm"
+													class="h-8 w-full px-2 text-xs hover:border-slate-300 hover:bg-slate-100 hover:text-slate-800 sm:h-7 sm:w-auto dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+												>
+													<Archive class="mr-1 size-3" />
+													Arsipkan
+												</Button>
+											</form>
+										{/if}
+									</Card.Footer>
+								{/if}
 							</Card.Root>
 						</div>
 					{/each}

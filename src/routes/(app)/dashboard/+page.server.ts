@@ -68,6 +68,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	);
 
 	return {
+		currentUserId: locals.user.id,
 		activeGoals,
 		completedGoals,
 		archivedGoals,
@@ -111,6 +112,16 @@ export const actions = {
 		}
 
 		try {
+			const existing = await container.goalRepo.findByIdForUser(id, locals.user.id);
+			if (!existing) {
+				return fail(404, { action: 'updateStatus' as const, message: 'Target tidak ditemukan' });
+			}
+			if (existing.userId !== locals.user.id) {
+				return fail(403, {
+					action: 'updateStatus' as const,
+					message: 'Hanya pemilik target yang dapat mengubah status'
+				});
+			}
 			await container.goalRepo.updateStatus(id, locals.user.id, status);
 			return { success: true, action: 'updateStatus' as const };
 		} catch (e) {
@@ -130,6 +141,17 @@ export const actions = {
 			return fail(400, { action: 'delete' as const, message: 'ID target tidak valid' });
 		}
 
+		const existing = await container.goalRepo.findByIdForUser(id, locals.user.id);
+		if (!existing) {
+			return fail(404, { action: 'delete' as const, message: 'Target tidak ditemukan' });
+		}
+		if (existing.userId !== locals.user.id) {
+			return fail(403, {
+				action: 'delete' as const,
+				message: 'Hanya pemilik target yang dapat menghapus target'
+			});
+		}
+
 		await container.goalRepo.delete(id, locals.user.id);
 		return { success: true, action: 'delete' as const };
 	},
@@ -140,6 +162,11 @@ export const actions = {
 		const inviteId = readText(form, 'inviteId');
 		if (!inviteId) return fail(400, { action: 'invite' as const, message: 'Undangan tidak valid' });
 
+		const pending = await container.goalMemberRepo.listPendingInvitesByEmail(locals.user.email);
+		if (!pending.some((inv) => inv.id === inviteId)) {
+			return fail(403, { action: 'invite' as const, message: 'Undangan tidak ditemukan' });
+		}
+
 		await container.goalMemberRepo.acceptInvite(inviteId, locals.user.id);
 		return { success: true, action: 'acceptInvite' as const };
 	},
@@ -149,6 +176,11 @@ export const actions = {
 		const form = await request.formData();
 		const inviteId = readText(form, 'inviteId');
 		if (!inviteId) return fail(400, { action: 'invite' as const, message: 'Undangan tidak valid' });
+
+		const pending = await container.goalMemberRepo.listPendingInvitesByEmail(locals.user.email);
+		if (!pending.some((inv) => inv.id === inviteId)) {
+			return fail(403, { action: 'invite' as const, message: 'Undangan tidak ditemukan' });
+		}
 
 		await container.goalMemberRepo.declineInvite(inviteId);
 		return { success: true, action: 'declineInvite' as const };

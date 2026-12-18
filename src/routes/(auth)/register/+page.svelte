@@ -5,9 +5,14 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import { Input } from '#lib/components/ui/input/index.ts';
 	import { Label } from '#lib/components/ui/label/index.ts';
-	import type { ActionData } from './$types';
+	import type { ActionData, PageData } from './$types';
 
-	let { form }: { form: ActionData } = $props();
+	let { data, form }: { data: PageData; form: ActionData } = $props();
+	let loginHref = $derived(
+		data.redirectTo
+			? `${resolve('/(auth)/login')}?redirectTo=${encodeURIComponent(data.redirectTo)}`
+			: resolve('/(auth)/login')
+	);
 </script>
 
 <svelte:head>
@@ -55,12 +60,11 @@
 	{#snippet footer()}
 		<p class="text-muted-foreground">
 			Sudah punya akun?
-			<a
-				href={resolve('/(auth)/login')}
-				class="font-medium text-primary underline-offset-4 hover:underline"
-			>
+			<!-- eslint-disable svelte/no-navigation-without-resolve -->
+			<a href={loginHref} class="font-medium text-primary underline-offset-4 hover:underline">
 				Masuk di sini
 			</a>
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</p>
 	{/snippet}
 </AuthCard>

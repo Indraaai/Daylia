@@ -8,7 +8,14 @@ import { createReminderSchema } from '#lib/server/domain/reminder/reminder.valid
 import { inviteMemberSchema } from '#lib/server/domain/member/goal-member.validator.ts';
 import { sendEmail } from '#lib/server/email/resend.ts';
 import { buildInviteEmailHtml, buildInviteEmailText } from '#lib/server/email/invite-template.ts';
+import { DomainError } from '#lib/server/domain/goal/goal.errors.ts';
 import type { Actions, PageServerLoad } from './$types';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isUuid(value: string): boolean {
+	return UUID_REGEX.test(value);
+}
 
 function readText(form: FormData, key: string): string {
 	const value = form.get(key);
@@ -23,6 +30,10 @@ function readOptionalText(form: FormData, key: string): string | null {
 export const load: PageServerLoad = async ({ params, locals }) => {
 	if (!locals.user) {
 		redirect(303, '/login');
+	}
+
+	if (!isUuid(params.id)) {
+		error(404, 'Target tidak ditemukan');
 	}
 
 	const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
@@ -50,13 +61,22 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 export const actions = {
 	updateGoal: async ({ request, params, locals }) => {
 		if (!locals.user) redirect(303, '/login');
+		if (!isUuid(params.id)) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
 		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
+		if (goal.userId !== locals.user.id) {
+			return fail(403, { message: 'Hanya pemilik target yang dapat mengedit target' });
+		}
 
 		const form = await request.formData();
-		const title = readText(form, 'title');
-		const parsed = createGoalSchema.safeParse({ title });
+		const parsed = createGoalSchema.safeParse({
+			title: readText(form, 'title'),
+			description: readOptionalText(form, 'description'),
+			category: readOptionalText(form, 'category'),
+			motivation: readOptionalText(form, 'motivation'),
+			targetDate: readOptionalText(form, 'targetDate')
+		});
 
 		if (!parsed.success) {
 			return fail(400, {
@@ -66,10 +86,10 @@ export const actions = {
 
 		await container.goalRepo.update(goal.id, locals.user.id, {
 			title: parsed.data.title,
-			description: readOptionalText(form, 'description'),
-			category: readOptionalText(form, 'category'),
-			motivation: readOptionalText(form, 'motivation'),
-			targetDate: readOptionalText(form, 'targetDate')
+			description: parsed.data.description ?? null,
+			category: parsed.data.category ?? null,
+			motivation: parsed.data.motivation ?? null,
+			targetDate: parsed.data.targetDate ?? null
 		});
 
 		return { success: true };
@@ -77,6 +97,7 @@ export const actions = {
 
 	createMilestone: async ({ request, params, locals }) => {
 		if (!locals.user) redirect(303, '/login');
+		if (!isUuid(params.id)) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
 		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
@@ -100,13 +121,19 @@ export const actions = {
 
 	deleteMilestone: async ({ request, params, locals }) => {
 		if (!locals.user) redirect(303, '/login');
+		if (!isUuid(params.id)) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
 		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const form = await request.formData();
 		const milestoneId = readText(form, 'milestoneId');
-		if (!milestoneId) return fail(400, { message: 'ID milestone tidak valid' });
+		if (!isUuid(milestoneId)) return fail(400, { message: 'ID milestone tidak valid' });
+
+		const ms = await container.milestoneRepo.findById(milestoneId);
+		if (!ms || ms.goalId !== goal.id) {
+			return fail(404, { message: 'Milestone tidak ditemukan' });
+		}
 
 		await container.milestoneRepo.delete(milestoneId);
 		return { success: true };
@@ -114,6 +141,7 @@ export const actions = {
 
 	createStep: async ({ request, params, locals }) => {
 		if (!locals.user) redirect(303, '/login');
+		if (!isUuid(params.id)) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
 		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
@@ -130,12 +158,18 @@ export const actions = {
 			});
 		}
 
+		const ms = await container.milestoneRepo.findById(parsed.data.milestoneId);
+		if (!ms || ms.goalId !== goal.id) {
+			return fail(404, { message: 'Milestone tidak ditemukan' });
+		}
+
 		await container.stepRepo.create(parsed.data);
 		return { success: true };
 	},
 
 	toggleStep: async ({ request, params, locals }) => {
 		if (!locals.user) redirect(303, '/login');
+		if (!isUuid(params.id)) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
 		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
@@ -144,21 +178,43 @@ export const actions = {
 		const stepId = readText(form, 'stepId');
 		const isDone = readText(form, 'isDone') === 'true';
 
-		if (!stepId) return fail(400, { message: 'ID langkah tidak valid' });
+		if (!isUuid(stepId)) return fail(400, { message: 'ID langkah tidak valid' });
 
-		await container.stepRepo.toggleDone(stepId, !isDone);
-		return { success: true };
+		const existingStep = await container.stepRepo.findById(stepId);
+		const ms = existingStep
+			? await container.milestoneRepo.findById(existingStep.milestoneId)
+			: null;
+		if (!ms || ms.goalId !== goal.id) {
+			return fail(404, { message: 'Langkah tidak ditemukan' });
+		}
+
+		try {
+			await container.stepRepo.toggleDone(stepId, !isDone);
+			return { success: true };
+		} catch (e) {
+			if (e instanceof DomainError) return fail(404, { message: e.message });
+			throw e;
+		}
 	},
 
 	deleteStep: async ({ request, params, locals }) => {
 		if (!locals.user) redirect(303, '/login');
+		if (!isUuid(params.id)) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
 		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const form = await request.formData();
 		const stepId = readText(form, 'stepId');
-		if (!stepId) return fail(400, { message: 'ID langkah tidak valid' });
+		if (!isUuid(stepId)) return fail(400, { message: 'ID langkah tidak valid' });
+
+		const existingStep = await container.stepRepo.findById(stepId);
+		const ms = existingStep
+			? await container.milestoneRepo.findById(existingStep.milestoneId)
+			: null;
+		if (!ms || ms.goalId !== goal.id) {
+			return fail(404, { message: 'Langkah tidak ditemukan' });
+		}
 
 		await container.stepRepo.delete(stepId);
 		return { success: true };
@@ -190,13 +246,19 @@ export const actions = {
 
 	deleteLog: async ({ request, params, locals }) => {
 		if (!locals.user) redirect(303, '/login');
+		if (!isUuid(params.id)) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
 		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const form = await request.formData();
 		const logId = readText(form, 'logId');
-		if (!logId) return fail(400, { message: 'ID catatan tidak valid' });
+		if (!isUuid(logId)) return fail(400, { message: 'ID catatan tidak valid' });
+
+		const logs = await container.goalLogRepo.listByGoal(goal.id);
+		if (!logs.some((l) => l.id === logId)) {
+			return fail(404, { message: 'Catatan tidak ditemukan' });
+		}
 
 		await container.goalLogRepo.delete(logId);
 		return { success: true };
@@ -234,6 +296,7 @@ export const actions = {
 
 	toggleReminder: async ({ request, params, locals }) => {
 		if (!locals.user) redirect(303, '/login');
+		if (!isUuid(params.id)) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
 		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
@@ -242,21 +305,27 @@ export const actions = {
 		const reminderId = readText(form, 'reminderId');
 		const isActive = readText(form, 'isActive') === 'true';
 
-		if (!reminderId) return fail(400, { message: 'ID pengingat tidak valid' });
+		if (!isUuid(reminderId)) return fail(400, { message: 'ID pengingat tidak valid' });
 
-		await container.reminderRepo.toggleActive(reminderId, locals.user.id, !isActive);
-		return { success: true };
+		try {
+			await container.reminderRepo.toggleActive(reminderId, locals.user.id, !isActive);
+			return { success: true };
+		} catch (e) {
+			if (e instanceof DomainError) return fail(404, { message: e.message });
+			throw e;
+		}
 	},
 
 	deleteReminder: async ({ request, params, locals }) => {
 		if (!locals.user) redirect(303, '/login');
+		if (!isUuid(params.id)) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const goal = await container.goalRepo.findByIdForUser(params.id, locals.user.id);
 		if (!goal) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const form = await request.formData();
 		const reminderId = readText(form, 'reminderId');
-		if (!reminderId) return fail(400, { message: 'ID pengingat tidak valid' });
+		if (!isUuid(reminderId)) return fail(400, { message: 'ID pengingat tidak valid' });
 
 		await container.reminderRepo.delete(reminderId, locals.user.id);
 		return { success: true };
@@ -264,6 +333,7 @@ export const actions = {
 
 	sendReminderNow: async ({ params, locals, url }) => {
 		if (!locals.user) redirect(303, '/login');
+		if (!isUuid(params.id)) return fail(404, { message: 'Target tidak ditemukan' });
 
 		const origin = process.env.ORIGIN ?? url.origin;
 		const res = await container.sendReminderEmailUseCase.sendForGoal({
@@ -301,6 +371,11 @@ export const actions = {
 			return fail(400, { message: 'Kamu tidak perlu mengundang dirimu sendiri' });
 		}
 
+		const members = await container.goalMemberRepo.listMembersByGoal(goal.id);
+		if (members.some((m) => m.userEmail.toLowerCase() === parsed.data.email.toLowerCase())) {
+			return fail(400, { message: 'Pengguna tersebut sudah menjadi anggota target ini' });
+		}
+
 		const token = crypto.randomUUID();
 		await container.goalMemberRepo.createInvite({
 			goalId: goal.id,
@@ -312,7 +387,7 @@ export const actions = {
 		const origin = process.env.ORIGIN ?? url.origin;
 		const inviteUrl = `${origin}/invite/${token}`;
 
-		await sendEmail({
+		const emailRes = await sendEmail({
 			to: parsed.data.email,
 			subject: `${locals.user.name} mengundangmu berkolaborasi di DAYLIA`,
 			html: buildInviteEmailHtml({
@@ -329,7 +404,20 @@ export const actions = {
 			})
 		});
 
-		return { inviteUrl };
+		if (emailRes.error) {
+			try {
+				await container.adminRepo.createLog({
+					level: 'warn',
+					source: 'email',
+					message: `Gagal kirim email undangan ke ${parsed.data.email}: ${emailRes.error}`,
+					userId: locals.user.id
+				});
+			} catch {
+				// Ignore logging failure
+			}
+		}
+
+		return { inviteUrl, emailError: emailRes.error };
 	},
 
 	removeMember: async ({ request, params, locals }) => {

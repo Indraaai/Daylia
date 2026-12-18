@@ -2,8 +2,8 @@ name: Send Goal Reminders
 
 on:
   schedule:
-    # Jalankan setiap hari jam 08:00 WIB (01:00 UTC)
-    - cron: '0 1 * * *'
+    # Cek pengingat setiap 30 menit agar sesuai jadwal masing-masing user (WIB)
+    - cron: '*/30 * * * *'
   workflow_dispatch:
 
 jobs:

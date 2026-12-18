@@ -112,6 +112,7 @@ export const reminder = pgTable(
 		channel: text('channel').default('email').notNull(),
 		schedule: text('schedule').notNull(),
 		isActive: boolean('is_active').default(true).notNull(),
+		lastSentAt: timestamp('last_sent_at'),
 		createdAt: timestamp('created_at').defaultNow().notNull()
 	},
 	(t) => [index('reminder_userId_idx').on(t.userId), index('reminder_active_idx').on(t.isActive)]
@@ -179,4 +180,14 @@ export const goalLogRelations = relations(goalLog, ({ one }) => ({
 export const reminderRelations = relations(reminder, ({ one }) => ({
 	user: one(user, { fields: [reminder.userId], references: [user.id] }),
 	goal: one(goal, { fields: [reminder.goalId], references: [goal.id] })
+}));
+
+export const goalMemberRelations = relations(goalMember, ({ one }) => ({
+	goal: one(goal, { fields: [goalMember.goalId], references: [goal.id] }),
+	user: one(user, { fields: [goalMember.userId], references: [user.id] })
+}));
+
+export const goalInviteRelations = relations(goalInvite, ({ one }) => ({
+	goal: one(goal, { fields: [goalInvite.goalId], references: [goal.id] }),
+	inviter: one(user, { fields: [goalInvite.invitedBy], references: [user.id] })
 }));

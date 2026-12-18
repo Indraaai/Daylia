@@ -5,13 +5,14 @@
 	type InputType = Exclude<HTMLInputTypeAttribute, 'file'>;
 
 	type Props = WithElementRef<
-		Omit<HTMLInputAttributes, 'type'> &
-			({ type: 'file'; files?: FileList | null } | { type?: InputType; files?: undefined })
+		Omit<HTMLInputAttributes, 'type' | 'value'> & {
+			value?: string | number | readonly string[] | null;
+		} & ({ type: 'file'; files?: FileList | null } | { type?: InputType; files?: undefined })
 	>;
 
 	let {
 		ref = $bindable(null),
-		value = $bindable(),
+		value = $bindable<string | number | readonly string[] | null | undefined>(undefined),
 		type,
 		files = $bindable(),
 		class: className,

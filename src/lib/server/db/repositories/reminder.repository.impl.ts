@@ -1,7 +1,7 @@
 import { and, desc, eq, isNotNull } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/auth.schema.ts';
-import { reminder } from '#lib/server/db/goals.schema.ts';
+import { goal, reminder } from '#lib/server/db/goals.schema.ts';
 import { NotFoundError } from '#lib/server/domain/goal/goal.errors.ts';
 import type {
 	ActiveEmailReminderTarget,
@@ -26,15 +26,27 @@ export class DrizzleReminderRepository implements ReminderRepository {
 				goalId: reminder.goalId,
 				userId: reminder.userId,
 				userEmail: user.email,
-				userName: user.name
+				userName: user.name,
+				schedule: reminder.schedule,
+				lastSentAt: reminder.lastSentAt
 			})
 			.from(reminder)
 			.innerJoin(user, eq(reminder.userId, user.id))
+			.innerJoin(goal, eq(reminder.goalId, goal.id))
 			.where(
-				and(eq(reminder.isActive, true), eq(reminder.channel, 'email'), isNotNull(reminder.goalId))
+				and(
+					eq(reminder.isActive, true),
+					eq(reminder.channel, 'email'),
+					isNotNull(reminder.goalId),
+					eq(goal.status, 'active')
+				)
 			);
 
 		return rows.filter((r): r is ActiveEmailReminderTarget => Boolean(r.goalId));
+	}
+
+	async markSent(id: string, sentAt = new Date()): Promise<void> {
+		await db.update(reminder).set({ lastSentAt: sentAt }).where(eq(reminder.id, id));
 	}
 
 	async create(input: CreateReminderInput): Promise<Reminder> {

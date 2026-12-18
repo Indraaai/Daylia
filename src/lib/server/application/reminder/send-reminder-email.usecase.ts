@@ -1,6 +1,7 @@
 import type { GoalRepository } from '#lib/server/domain/goal/goal.repository.ts';
 import type { MilestoneRepository } from '#lib/server/domain/milestone/milestone.repository.ts';
 import type { ReminderRepository } from '#lib/server/domain/reminder/reminder.repository.ts';
+import { isReminderDue } from '#lib/server/domain/reminder/reminder.schedule.ts';
 import {
 	buildReminderEmailHtml,
 	buildReminderEmailText
@@ -55,12 +56,22 @@ export class SendReminderEmailUseCase {
 		return { ok: true };
 	}
 
-	async sendAllActive(origin: string): Promise<{ sent: number; failed: number }> {
+	async sendAllActive(
+		origin: string,
+		options?: { force?: boolean }
+	): Promise<{ sent: number; skipped: number; failed: number }> {
 		const targets = await this.reminderRepo.listActiveEmailTargets();
+		const now = new Date();
 		let sent = 0;
+		let skipped = 0;
 		let failed = 0;
 
 		for (const target of targets) {
+			if (!options?.force && !isReminderDue(target.schedule, target.lastSentAt, now)) {
+				skipped++;
+				continue;
+			}
+
 			const res = await this.sendForGoal({
 				goalId: target.goalId,
 				userId: target.userId,
@@ -68,10 +79,14 @@ export class SendReminderEmailUseCase {
 				userName: target.userName,
 				origin
 			});
-			if (res.ok) sent++;
-			else failed++;
+			if (res.ok) {
+				await this.reminderRepo.markSent(target.reminderId, now);
+				sent++;
+			} else {
+				failed++;
+			}
 		}
 
-		return { sent, failed };
+		return { sent, skipped, failed };
 	}
 }

@@ -122,7 +122,9 @@
 		<Card.Footer
 			class="flex flex-wrap items-center justify-between gap-2 border-t px-4 pb-3 sm:px-6 sm:pb-4 [.border-t]:pt-3"
 		>
-			<EditGoalDialog goal={data.goal} />
+			{#if data.isOwner}
+				<EditGoalDialog goal={data.goal} />
+			{/if}
 			<GoogleCalendarButton
 				title={`[Goal] ${data.goal.title}`}
 				details={data.goal.description ?? data.goal.motivation}

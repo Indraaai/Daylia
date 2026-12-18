@@ -198,6 +198,10 @@
 		property="og:description"
 		content="Ubah target besar menjadi ritme harian. Susun milestone, kolaborasi bersama teman, pantau di Kanban, dan terima pengingat email terjadwal."
 	/>
+	<meta property="og:image" content="https://dailya.my.id/og-image.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="DAILYA — Daily Clarity for Meaningful Goals" />
 
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content="DAILYA — Daily Clarity for Meaningful Goals" />
@@ -205,6 +209,7 @@
 		name="twitter:description"
 		content="Aplikasi goal tracker untuk menyusun milestone, berkolaborasi dengan teman, dan menjaga konsistensi eksekusi harian."
 	/>
+	<meta name="twitter:image" content="https://dailya.my.id/og-image.png" />
 
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html jsonLdTag}

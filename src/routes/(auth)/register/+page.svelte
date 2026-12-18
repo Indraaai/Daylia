@@ -22,6 +22,9 @@
 		content="Daftar akun DAILYA gratis untuk mulai menyusun target, milestone, dan kolaborasi bersama teman."
 	/>
 	<link rel="canonical" href="https://dailya.my.id/register" />
+	<meta property="og:image" content="https://dailya.my.id/og-image.png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:image" content="https://dailya.my.id/og-image.png" />
 </svelte:head>
 
 <AuthCard

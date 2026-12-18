@@ -14,6 +14,12 @@ export const auth = betterAuth({
 		enabled: true,
 		autoSignIn: true // user langsung login setelah register[reference:2]
 	},
+	account: {
+		accountLinking: {
+			enabled: true,
+			trustedProviders: ['google']
+		}
+	},
 	socialProviders: {
 		google: {
 			clientId: env.GOOGLE_CLIENT_ID!,

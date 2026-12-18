@@ -13,11 +13,14 @@ export interface ActiveEmailReminderTarget {
 	userId: string;
 	userEmail: string;
 	userName: string;
+	schedule: string;
+	lastSentAt: Date | null;
 }
 
 export interface ReminderRepository {
 	listByGoal(goalId: string, userId: string): Promise<Reminder[]>;
 	listActiveEmailTargets(): Promise<ActiveEmailReminderTarget[]>;
+	markSent(id: string, sentAt?: Date): Promise<void>;
 	create(input: CreateReminderInput): Promise<Reminder>;
 	toggleActive(id: string, userId: string, isActive: boolean): Promise<Reminder>;
 	delete(id: string, userId: string): Promise<void>;

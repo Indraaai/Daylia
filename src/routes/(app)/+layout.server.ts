@@ -9,6 +9,7 @@ export const load: LayoutServerLoad = ({ locals }) => {
 
 	// Kirim data user ke +layout.svelte
 	return {
-		user: locals.user
+		user: locals.user,
+		isAdmin: Boolean(locals.isAdmin)
 	};
 };

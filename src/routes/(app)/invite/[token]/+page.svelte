@@ -2,15 +2,16 @@
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
 	import { Users } from '@lucide/svelte';
+	import * as Alert from '#lib/components/ui/alert/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
-	import type { PageData } from './$types';
+	import type { ActionData, PageData } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let { data, form }: { data: PageData; form: ActionData } = $props();
 </script>
 
 <svelte:head>
-	<title>Undangan Kolaborasi — DAYLIA</title>
+	<title>Undangan Kolaborasi — DAILYA</title>
 </svelte:head>
 
 <div class="mx-auto max-w-md py-10">
@@ -27,14 +28,34 @@
 			</Card.Description>
 		</Card.Header>
 
-		<Card.Content class="text-center">
+		<Card.Content class="space-y-3 text-center">
 			<div class="rounded-lg border bg-muted/40 p-4">
 				<p class="font-semibold">{data.invite.goalTitle}</p>
 			</div>
+
+			{#if form?.message}
+				<Alert.Root variant="destructive" class="text-left">
+					<Alert.Description>{form.message}</Alert.Description>
+				</Alert.Root>
+			{:else if data.emailMismatch}
+				<Alert.Root variant="destructive" class="text-left">
+					<Alert.Description>
+						Undangan ini ditujukan untuk <strong>{data.invite.email}</strong>, sedangkan kamu sedang
+						masuk sebagai <strong>{data.userEmail}</strong>. Silakan keluar dan masuk menggunakan
+						email yang diundang.
+					</Alert.Description>
+				</Alert.Root>
+			{:else if data.invite.status !== 'pending'}
+				<Alert.Root class="text-left">
+					<Alert.Description>
+						Undangan ini sudah {data.invite.status === 'accepted' ? 'diterima' : 'ditolak'}.
+					</Alert.Description>
+				</Alert.Root>
+			{/if}
 		</Card.Content>
 
 		<Card.Footer class="flex flex-col gap-2 sm:flex-row">
-			{#if data.invite.status === 'pending'}
+			{#if data.invite.status === 'pending' && !data.emailMismatch}
 				<form method="POST" action="?/decline" class="w-full" use:enhance>
 					<Button type="submit" variant="outline" class="w-full">Tolak</Button>
 				</form>

@@ -5,5 +5,6 @@ export interface Reminder {
 	channel: string;
 	schedule: string;
 	isActive: boolean;
+	lastSentAt: Date | null;
 	createdAt: Date;
 }

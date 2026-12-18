@@ -40,14 +40,14 @@ export function buildIcsContent(input: CalendarEventInput): string {
 	const targetDate = input.date || getTodayDateString();
 	const start = toCompactDate(targetDate);
 	const end = getNextDayCompact(targetDate);
-	const uid = `${Date.now()}@daylia.local`;
+	const uid = `${Date.now()}@dailya.local`;
 	const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
 	const escapedDetails = (input.details ?? '').replace(/\r?\n/g, '\\n');
 
 	return [
 		'BEGIN:VCALENDAR',
 		'VERSION:2.0',
-		'PRODID:-//DAYLIA//ID',
+		'PRODID:-//DAILYA//ID',
 		'BEGIN:VEVENT',
 		`UID:${uid}`,
 		`DTSTAMP:${stamp}`,

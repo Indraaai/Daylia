@@ -44,10 +44,10 @@ export function wrapEmailLayout(params: {
 										<table role="presentation" cellpadding="0" cellspacing="0">
 											<tr>
 												<td valign="middle" style="padding-right:10px;">
-													<img src="cid:daylia-logo" alt="DAYLIA" width="22" height="22" style="display:block;border:0;outline:none;" />
+													<img src="cid:daylia-logo" alt="DAILYA" width="22" height="22" style="display:block;border:0;outline:none;" />
 												</td>
 												<td valign="middle" style="font-size:15px;font-weight:700;letter-spacing:-0.01em;color:#0f172a;">
-													DAYLIA
+													DAILYA
 												</td>
 											</tr>
 										</table>
@@ -67,7 +67,7 @@ export function wrapEmailLayout(params: {
 
 							<p style="margin:28px 0 0 0;font-size:14px;line-height:1.6;color:#334155;">
 								Salam hangat,<br />
-								<strong style="color:#0f172a;">Tim DAYLIA</strong>
+								<strong style="color:#0f172a;">Tim DAILYA</strong>
 							</p>
 						</td>
 					</tr>
@@ -79,7 +79,7 @@ export function wrapEmailLayout(params: {
 								${escapeHtml(footerNote)}
 							</p>
 							<p style="margin:0;font-size:11px;color:#94a3b8;">
-								&copy; 2026 DAYLIA &middot; Daily clarity for meaningful goals
+								&copy; 2026 DAILYA &middot; Daily clarity for meaningful goals
 							</p>
 						</td>
 					</tr>

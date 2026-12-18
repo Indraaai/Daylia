@@ -5,8 +5,9 @@ import type { User, Session } from 'better-auth';
 declare global {
 	namespace App {
 		interface Locals {
-			user?: User;
+			user?: User & { role?: string };
 			session?: Session;
+			isAdmin?: boolean;
 		}
 
 		// interface Error {}

@@ -80,10 +80,22 @@
 					return async ({ result, update }) => {
 						submitting = false;
 						if (result.type === 'success' && result.data && 'inviteUrl' in result.data) {
-							inviteUrl = String(result.data.inviteUrl);
-							toast.success('Undangan berhasil dikirim!');
+							inviteUrl = typeof result.data.inviteUrl === 'string' ? result.data.inviteUrl : '';
+							const emailError =
+								'emailError' in result.data && typeof result.data.emailError === 'string'
+									? result.data.emailError
+									: null;
+							if (emailError) {
+								toast.warning(`Link undangan dibuat, tetapi email gagal dikirim: ${emailError}`);
+							} else {
+								toast.success('Undangan berhasil dikirim!');
+							}
 						} else if (result.type === 'failure') {
-							toast.error('Gagal mengirim undangan');
+							const msg =
+								result.data && 'message' in result.data && typeof result.data.message === 'string'
+									? result.data.message
+									: 'Gagal mengirim undangan';
+							toast.error(msg);
 						}
 						await update();
 					};

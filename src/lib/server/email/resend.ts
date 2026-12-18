@@ -38,32 +38,39 @@ export async function sendEmail(params: {
 	}
 
 	const resend = new Resend(apiKey);
-	const from = process.env.RESEND_FROM_EMAIL ?? 'DAYLIA <onboarding@resend.dev>';
+	const from = process.env.RESEND_FROM_EMAIL ?? 'DAILYA <onboarding@resend.dev>';
 	const logoBase64 = params.html.includes('cid:daylia-logo') ? await getLogoBase64() : null;
 
-	const { data, error } = await resend.emails.send({
-		from,
-		to: params.to,
-		subject: params.subject,
-		html: params.html,
-		text: params.text,
-		...(logoBase64
-			? {
-					attachments: [
-						{
-							filename: 'daylia-icon.png',
-							content: logoBase64,
-							contentType: 'image/png',
-							contentId: 'daylia-logo'
-						}
-					]
-				}
-			: {})
-	});
+	try {
+		const { data, error } = await resend.emails.send({
+			from,
+			to: params.to,
+			subject: params.subject,
+			html: params.html,
+			text: params.text,
+			...(logoBase64
+				? {
+						attachments: [
+							{
+								filename: 'daylia-icon.png',
+								content: logoBase64,
+								contentType: 'image/png',
+								contentId: 'daylia-logo'
+							}
+						]
+					}
+				: {})
+		});
 
-	if (error) {
-		return { id: null, error: error.message };
+		if (error) {
+			return { id: null, error: error.message };
+		}
+
+		return { id: data?.id ?? null, error: null };
+	} catch (err) {
+		return {
+			id: null,
+			error: err instanceof Error ? err.message : 'Gagal mengirim email melalui Resend'
+		};
 	}
-
-	return { id: data?.id ?? null, error: null };
 }

@@ -1,10 +1,25 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { container } from '#lib/server/container.ts';
 import { AuthError } from '#lib/server/domain/auth/auth.errors.ts';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
+
+function getSafeRedirect(url: URL): string {
+	const raw = url.searchParams.get('redirectTo') ?? '';
+	return raw.startsWith('/') && !raw.startsWith('//') ? raw : '/dashboard';
+}
+
+export const load: PageServerLoad = ({ locals, url }) => {
+	const redirectTo = getSafeRedirect(url);
+	if (locals.user) {
+		redirect(303, redirectTo);
+	}
+	return {
+		redirectTo: redirectTo === '/dashboard' ? '' : redirectTo
+	};
+};
 
 export const actions = {
-	default: async ({ request }) => {
+	default: async ({ request, url }) => {
 		const form = await request.formData();
 		const rawEmail = form.get('email');
 		const rawPassword = form.get('password');
@@ -24,6 +39,6 @@ export const actions = {
 			}
 			throw e;
 		}
-		redirect(303, '/dashboard');
+		redirect(303, getSafeRedirect(url));
 	}
 } satisfies Actions;

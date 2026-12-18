@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Kanban, LayoutGrid, Search, Target, X } from '@lucide/svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import * as Alert from '#lib/components/ui/alert/index.ts';
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import * as Card from '#lib/components/ui/card/index.ts';
@@ -17,7 +18,7 @@
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 
-	let tab = $state<'active' | 'archived'>('active');
+	let tab = $state<'active' | 'completed' | 'archived'>('active');
 	let viewMode = $state<'grid' | 'kanban'>('grid');
 	let dialogOpen = $state(false);
 	let searchQuery = $state('');
@@ -29,7 +30,7 @@
 	);
 
 	let categoryOptions = $derived.by(() => {
-		const set = new Set<string>(GOAL_CATEGORIES);
+		const set = new SvelteSet<string>(GOAL_CATEGORIES);
 		for (const g of [...data.activeGoals, ...data.completedGoals, ...data.archivedGoals]) {
 			if (g.category) set.add(g.category);
 		}
@@ -51,7 +52,13 @@
 	let filteredActiveGoals = $derived(filterGoals(data.activeGoals));
 	let filteredCompletedGoals = $derived(filterGoals(data.completedGoals));
 	let filteredArchivedGoals = $derived(filterGoals(data.archivedGoals));
-	let displayedGoals = $derived(tab === 'active' ? filteredActiveGoals : filteredArchivedGoals);
+	let displayedGoals = $derived(
+		tab === 'active'
+			? filteredActiveGoals
+			: tab === 'completed'
+				? filteredCompletedGoals
+				: filteredArchivedGoals
+	);
 	let hasFilter = $derived(Boolean(searchQuery.trim() || selectedCategory));
 
 	function resetFilter() {
@@ -61,7 +68,7 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard — DAYLIA</title>
+	<title>Dashboard — DAILYA</title>
 </svelte:head>
 
 <div class="space-y-6">
@@ -91,7 +98,7 @@
 	<div class="space-y-4">
 		<div class="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
 			{#if viewMode === 'grid'}
-				<div class="grid w-full grid-cols-2 gap-1 rounded-lg bg-muted p-1 sm:flex sm:w-auto">
+				<div class="grid w-full grid-cols-3 gap-1 rounded-lg bg-muted p-1 sm:flex sm:w-auto">
 					<Button
 						variant={tab === 'active' ? 'default' : 'ghost'}
 						size="sm"
@@ -99,6 +106,14 @@
 						onclick={() => (tab = 'active')}
 					>
 						Aktif ({filteredActiveGoals.length})
+					</Button>
+					<Button
+						variant={tab === 'completed' ? 'default' : 'ghost'}
+						size="sm"
+						class="w-full sm:w-auto"
+						onclick={() => (tab = 'completed')}
+					>
+						Selesai ({filteredCompletedGoals.length})
 					</Button>
 					<Button
 						variant={tab === 'archived' ? 'default' : 'ghost'}
@@ -181,6 +196,7 @@
 				activeGoals={filteredActiveGoals}
 				completedGoals={filteredCompletedGoals}
 				archivedGoals={filteredArchivedGoals}
+				currentUserId={data.currentUserId}
 			/>
 		{:else if displayedGoals.length === 0}
 			<Card.Root class="border-dashed">
@@ -193,6 +209,8 @@
 							Tidak ada target yang cocok
 						{:else if tab === 'active'}
 							Belum ada target aktif
+						{:else if tab === 'completed'}
+							Belum ada target selesai
 						{:else}
 							Belum ada target di arsip
 						{/if}
@@ -202,6 +220,8 @@
 							Coba ubah kata kunci pencarian atau pilih kategori lain.
 						{:else if tab === 'active'}
 							Mulai dengan membuat satu target yang jelas agar langkahmu lebih terarah.
+						{:else if tab === 'completed'}
+							Target yang sudah kamu selesaikan akan muncul di sini.
 						{:else}
 							Target yang kamu arsipkan akan muncul di sini.
 						{/if}
@@ -220,7 +240,7 @@
 		{:else}
 			<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
 				{#each displayedGoals as item (item.id)}
-					<GoalCard goal={item} />
+					<GoalCard goal={item} currentUserId={data.currentUserId} />
 				{/each}
 			</div>
 		{/if}

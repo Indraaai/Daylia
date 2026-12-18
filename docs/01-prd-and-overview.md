@@ -2,7 +2,7 @@
 
 ## 1. Latar Belakang
 
-**DAYLIA** dirancang untuk membantu individu mengubah tujuan jangka menengah/panjang menjadi aksi harian yang terukur, sehingga konsistensi lebih mudah dijaga tanpa sistem yang rumit.
+**DAILYA** dirancang untuk membantu individu mengubah tujuan jangka menengah/panjang menjadi aksi harian yang terukur, sehingga konsistensi lebih mudah dijaga tanpa sistem yang rumit.
 
 ## 2. Target Pengguna
 

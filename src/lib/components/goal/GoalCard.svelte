@@ -8,7 +8,8 @@
 	import * as Card from '#lib/components/ui/card/index.ts';
 	import type { Goal } from '#lib/server/domain/goal/goal.entity.ts';
 
-	let { goal }: { goal: Goal } = $props();
+	let { goal, currentUserId = '' }: { goal: Goal; currentUserId?: string } = $props();
+	let isOwner = $derived(!currentUserId || goal.userId === currentUserId);
 
 	const statusLabel: Record<Goal['status'], string> = {
 		active: 'Aktif',
@@ -29,6 +30,9 @@
 				</Badge>
 				{#if goal.category}
 					<Badge variant="outline">{goal.category}</Badge>
+				{/if}
+				{#if !isOwner}
+					<Badge variant="secondary">Shared</Badge>
 				{/if}
 			</div>
 
@@ -63,87 +67,89 @@
 		</Card.Content>
 	{/if}
 
-	<Card.Footer
-		class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t px-4 pb-3 [.border-t]:pt-3"
-	>
-		<div class="flex flex-wrap items-center gap-2">
-			{#if goal.status === 'active'}
-				<form
-					method="POST"
-					action="?/updateStatus"
-					use:enhance={() => {
-						return async ({ result, update }) => {
-							if (result.type === 'success') toast.success('Target ditandai selesai!');
-							await update();
-						};
-					}}
-				>
-					<input type="hidden" name="id" value={goal.id} />
-					<input type="hidden" name="status" value="completed" />
-					<Button type="submit" variant="outline" size="sm">
-						<CheckCircle2 class="mr-1.5 size-3.5" />
-						Selesai
-					</Button>
-				</form>
-
-				<form
-					method="POST"
-					action="?/updateStatus"
-					use:enhance={() => {
-						return async ({ result, update }) => {
-							if (result.type === 'success') toast.success('Target dipindahkan ke arsip');
-							await update();
-						};
-					}}
-				>
-					<input type="hidden" name="id" value={goal.id} />
-					<input type="hidden" name="status" value="archived" />
-					<Button type="submit" variant="ghost" size="sm">
-						<Archive class="mr-1.5 size-3.5" />
-						Arsipkan
-					</Button>
-				</form>
-			{:else}
-				<form
-					method="POST"
-					action="?/updateStatus"
-					use:enhance={() => {
-						return async ({ result, update }) => {
-							if (result.type === 'success') toast.success('Target diaktifkan kembali');
-							await update();
-						};
-					}}
-				>
-					<input type="hidden" name="id" value={goal.id} />
-					<input type="hidden" name="status" value="active" />
-					<Button type="submit" variant="outline" size="sm">
-						<RotateCcw class="mr-1.5 size-3.5" />
-						Aktifkan
-					</Button>
-				</form>
-			{/if}
-		</div>
-
-		<form
-			method="POST"
-			action="?/delete"
-			use:enhance={() => {
-				return async ({ result, update }) => {
-					if (result.type === 'success') toast.success('Target dihapus');
-					await update();
-				};
-			}}
+	{#if isOwner}
+		<Card.Footer
+			class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t px-4 pb-3 [.border-t]:pt-3"
 		>
-			<input type="hidden" name="id" value={goal.id} />
-			<Button
-				type="submit"
-				variant="ghost"
-				size="icon"
-				class="size-8 text-muted-foreground hover:text-destructive"
-				aria-label="Hapus target"
+			<div class="flex flex-wrap items-center gap-2">
+				{#if goal.status === 'active'}
+					<form
+						method="POST"
+						action="?/updateStatus"
+						use:enhance={() => {
+							return async ({ result, update }) => {
+								if (result.type === 'success') toast.success('Target ditandai selesai!');
+								await update();
+							};
+						}}
+					>
+						<input type="hidden" name="id" value={goal.id} />
+						<input type="hidden" name="status" value="completed" />
+						<Button type="submit" variant="outline" size="sm">
+							<CheckCircle2 class="mr-1.5 size-3.5" />
+							Selesai
+						</Button>
+					</form>
+
+					<form
+						method="POST"
+						action="?/updateStatus"
+						use:enhance={() => {
+							return async ({ result, update }) => {
+								if (result.type === 'success') toast.success('Target dipindahkan ke arsip');
+								await update();
+							};
+						}}
+					>
+						<input type="hidden" name="id" value={goal.id} />
+						<input type="hidden" name="status" value="archived" />
+						<Button type="submit" variant="ghost" size="sm">
+							<Archive class="mr-1.5 size-3.5" />
+							Arsipkan
+						</Button>
+					</form>
+				{:else}
+					<form
+						method="POST"
+						action="?/updateStatus"
+						use:enhance={() => {
+							return async ({ result, update }) => {
+								if (result.type === 'success') toast.success('Target diaktifkan kembali');
+								await update();
+							};
+						}}
+					>
+						<input type="hidden" name="id" value={goal.id} />
+						<input type="hidden" name="status" value="active" />
+						<Button type="submit" variant="outline" size="sm">
+							<RotateCcw class="mr-1.5 size-3.5" />
+							Aktifkan
+						</Button>
+					</form>
+				{/if}
+			</div>
+
+			<form
+				method="POST"
+				action="?/delete"
+				use:enhance={() => {
+					return async ({ result, update }) => {
+						if (result.type === 'success') toast.success('Target dihapus');
+						await update();
+					};
+				}}
 			>
-				<Trash2 class="size-4" />
-			</Button>
-		</form>
-	</Card.Footer>
+				<input type="hidden" name="id" value={goal.id} />
+				<Button
+					type="submit"
+					variant="ghost"
+					size="icon"
+					class="size-8 text-muted-foreground hover:text-destructive"
+					aria-label="Hapus target"
+				>
+					<Trash2 class="size-4" />
+				</Button>
+			</form>
+		</Card.Footer>
+	{/if}
 </Card.Root>

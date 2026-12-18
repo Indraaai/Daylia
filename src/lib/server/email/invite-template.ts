@@ -14,7 +14,7 @@ export function buildInviteEmailHtml(params: {
 			Undangan Kolaborasi Target
 		</h1>
 		<p style="margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#334155;">
-			Halo, <strong>${escapeHtml(inviterName)}</strong> mengundang Anda untuk berkolaborasi menyelesaikan target berikut di DAYLIA:
+			Halo, <strong>${escapeHtml(inviterName)}</strong> mengundang Anda untuk berkolaborasi menyelesaikan target berikut di DAILYA:
 		</p>
 
 		<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;margin-bottom:22px;">
@@ -77,7 +77,7 @@ export function buildInviteEmailHtml(params: {
 	`;
 
 	return wrapEmailLayout({
-		preheader: `${inviterName} mengundang Anda berkolaborasi pada target "${goalTitle}" di DAYLIA.`,
+		preheader: `${inviterName} mengundang Anda berkolaborasi pada target "${goalTitle}" di DAILYA.`,
 		contextLabel: 'Undangan Kolaborasi',
 		subjectHeading: `${inviterName} mengundang Anda berkolaborasi`,
 		bodyHtml,
@@ -95,12 +95,12 @@ export function buildInviteEmailText(params: {
 	return [
 		`Halo,`,
 		``,
-		`${inviterName} mengundang Anda untuk berkolaborasi pada target "${goalTitle}" di DAYLIA.`,
+		`${inviterName} mengundang Anda untuk berkolaborasi pada target "${goalTitle}" di DAILYA.`,
 		``,
 		`Buka tautan berikut untuk menerima undangan:`,
 		inviteUrl,
 		``,
 		`Salam hangat,`,
-		`Tim DAYLIA`
+		`Tim DAILYA`
 	].join('\n');
 }

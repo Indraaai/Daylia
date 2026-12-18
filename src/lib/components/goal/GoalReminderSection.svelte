@@ -97,7 +97,7 @@
 
 						<div class="flex flex-wrap items-center gap-2">
 							<GoogleCalendarButton
-								title={goalTitle ? `Pengingat: ${goalTitle}` : 'Pengingat DAYLIA'}
+								title={goalTitle ? `Pengingat: ${goalTitle}` : 'Pengingat DAILYA'}
 								details={`Jadwal: ${item.schedule} (${item.channel})`}
 								compact
 							/>

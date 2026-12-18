@@ -1,4 +1,4 @@
-# 🎯 DAYLIA
+# 🎯 DAILYA
 
 Aplikasi web **Goal & Habit Execution Tracker** berbasis **SvelteKit (Svelte 5 Runes)**, **Drizzle ORM**, **PostgreSQL**, dan **Better Auth** dengan arsitektur **Clean / Layered Architecture** yang terstruktur dan mudah dikembangkan.
 
@@ -18,7 +18,7 @@ Membangun satu ruang kerja pribadi yang **sederhana namun terstruktur** untuk me
 
 ## ✅ Solusi (Solution)
 
-**DAYLIA** menggabungkan perencanaan terstruktur dan pelacakan eksekusi dalam satu aplikasi:
+**DAILYA** menggabungkan perencanaan terstruktur dan pelacakan eksekusi dalam satu aplikasi:
 
 - Memecah setiap **Goal** menjadi **Milestone** dan **Step** (checklist) dengan kalkulasi progres otomatis.
 - Menyediakan tampilan **Grid** dan **Kanban Board** di Dashboard untuk memantau status target (_Aktif_, _Selesai_, _Diarsipkan_).

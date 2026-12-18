@@ -16,7 +16,7 @@
 </script>
 
 <svelte:head>
-	<title>Masuk — DAYLIA</title>
+	<title>Masuk — DAILYA</title>
 </svelte:head>
 
 <AuthCard

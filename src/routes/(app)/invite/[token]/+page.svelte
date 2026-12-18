@@ -11,7 +11,7 @@
 </script>
 
 <svelte:head>
-	<title>Undangan Kolaborasi — DAYLIA</title>
+	<title>Undangan Kolaborasi — DAILYA</title>
 </svelte:head>
 
 <div class="mx-auto max-w-md py-10">

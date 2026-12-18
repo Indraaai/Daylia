@@ -25,7 +25,7 @@
 				class="flex items-center gap-2 text-base font-semibold tracking-tight sm:text-lg"
 			>
 				<DayliaLogo class="size-6" />
-				<span>DAYLIA</span>
+				<span>DAILYA</span>
 			</a>
 
 			<div class="flex items-center gap-2 sm:gap-4">

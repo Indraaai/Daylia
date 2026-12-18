@@ -68,7 +68,7 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard — DAYLIA</title>
+	<title>Dashboard — DAILYA</title>
 </svelte:head>
 
 <div class="space-y-6">

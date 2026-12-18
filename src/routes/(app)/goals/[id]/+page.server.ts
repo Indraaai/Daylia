@@ -389,7 +389,7 @@ export const actions = {
 
 		const emailRes = await sendEmail({
 			to: parsed.data.email,
-			subject: `${locals.user.name} mengundangmu berkolaborasi di DAYLIA`,
+			subject: `${locals.user.name} mengundangmu berkolaborasi di DAILYA`,
 			html: buildInviteEmailHtml({
 				inviterName: locals.user.name,
 				goalTitle: goal.title,

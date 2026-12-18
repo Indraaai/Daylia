@@ -38,7 +38,7 @@ export async function sendEmail(params: {
 	}
 
 	const resend = new Resend(apiKey);
-	const from = process.env.RESEND_FROM_EMAIL ?? 'DAYLIA <onboarding@resend.dev>';
+	const from = process.env.RESEND_FROM_EMAIL ?? 'DAILYA <onboarding@resend.dev>';
 	const logoBase64 = params.html.includes('cid:daylia-logo') ? await getLogoBase64() : null;
 
 	try {

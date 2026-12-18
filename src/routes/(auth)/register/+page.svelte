@@ -16,7 +16,7 @@
 </script>
 
 <svelte:head>
-	<title>Daftar — DAYLIA</title>
+	<title>Daftar — DAILYA</title>
 </svelte:head>
 
 <AuthCard

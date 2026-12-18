@@ -84,7 +84,7 @@
 
 	const faqs = [
 		{
-			question: 'Apakah DAYLIA gratis digunakan?',
+			question: 'Apakah DAILYA gratis digunakan?',
 			answer:
 				'Ya. Kamu bisa mulai mengatur tujuan tanpa biaya dan menambahkan target baru kapan saja.'
 		},
@@ -143,10 +143,10 @@
 </script>
 
 <svelte:head>
-	<title>DAYLIA — Daily Clarity for Meaningful Goals</title>
+	<title>DAILYA — Daily Clarity for Meaningful Goals</title>
 	<meta
 		name="description"
-		content="DAYLIA membantu kamu menyusun milestone, berkolaborasi dengan teman, dan menjaga konsistensi eksekusi harian."
+		content="DAILYA membantu kamu menyusun milestone, berkolaborasi dengan teman, dan menjaga konsistensi eksekusi harian."
 	/>
 </svelte:head>
 
@@ -159,7 +159,7 @@
 		<div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 lg:px-8">
 			<a href={resolve('/')} class="flex items-center gap-2.5 font-semibold tracking-tight">
 				<DayliaLogo class="size-7" />
-				<span>DAYLIA</span>
+				<span>DAILYA</span>
 			</a>
 
 			<nav class="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
@@ -247,7 +247,7 @@
 				class="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm"
 			>
 				<span class="size-1.5 rounded-full bg-primary"></span>
-				DAYLIA · Daily execution, lasting progress
+				DAILYA · Daily execution, lasting progress
 			</div>
 
 			<h1
@@ -257,7 +257,7 @@
 			</h1>
 
 			<p class="mx-auto mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-				DAYLIA membantu kamu menyusun milestone, berkolaborasi dengan teman, dan menjaga konsistensi
+				DAILYA membantu kamu menyusun milestone, berkolaborasi dengan teman, dan menjaga konsistensi
 				setiap hari tanpa sistem yang rumit.
 			</p>
 
@@ -274,7 +274,7 @@
 			<p class="mt-4 text-xs text-muted-foreground">Gratis untuk memulai · Tanpa kartu kredit</p>
 		</section>
 
-		<section class="mx-auto max-w-5xl px-5 lg:px-8" aria-label="Preview DAYLIA">
+		<section class="mx-auto max-w-5xl px-5 lg:px-8" aria-label="Preview DAILYA">
 			<div
 				class="rounded-2xl border border-border/80 bg-card p-2 shadow-2xl shadow-black/[0.08] sm:p-3"
 			>
@@ -288,7 +288,7 @@
 							</div>
 							<div class="flex items-center gap-2 text-xs font-semibold">
 								<DayliaLogo class="size-4" />
-								DAYLIA
+								DAILYA
 							</div>
 						</div>
 						<div class="hidden items-center gap-3 text-[11px] text-muted-foreground sm:flex">
@@ -497,19 +497,19 @@
 				class="mx-auto grid max-w-6xl gap-12 px-5 py-24 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-28"
 			>
 				<div>
-					<p class="text-sm font-medium text-primary">Alur kerja DAYLIA</p>
+					<p class="text-sm font-medium text-primary">Alur kerja DAILYA</p>
 					<h2 class="mt-3 max-w-md text-3xl font-semibold tracking-tight sm:text-4xl">
 						Konsistensi lahir dari kejelasan setiap hari.
 					</h2>
 					<p class="mt-5 max-w-md leading-7 text-muted-foreground">
-						Tidak perlu sistem yang rumit. Mulai dari satu target yang berarti, lalu biarkan DAYLIA
+						Tidak perlu sistem yang rumit. Mulai dari satu target yang berarti, lalu biarkan DAILYA
 						menjaga ritme harianmu tetap terarah.
 					</p>
 					<a
 						href={resolve('/(auth)/register')}
 						class="mt-7 inline-flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
 					>
-						Mulai di DAYLIA
+						Mulai di DAILYA
 						<ArrowRight size={15} />
 					</a>
 				</div>
@@ -564,7 +564,7 @@
 		>
 			<div class="mx-auto max-w-2xl">
 				<h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-					Siap membangun ritme harianmu bersama DAYLIA?
+					Siap membangun ritme harianmu bersama DAILYA?
 				</h2>
 				<p class="mt-4 text-background/70">
 					Mulai hari ini secara gratis satu langkah terukur setiap hari membawa perubahan besar.
@@ -588,9 +588,9 @@
 		>
 			<div class="flex items-center gap-2 font-medium text-foreground">
 				<DayliaLogo class="size-5" />
-				DAYLIA
+				DAILYA
 			</div>
-			<p>© 2026 DAYLIA. Daily clarity for meaningful goals.</p>
+			<p>© 2026 DAILYA. Daily clarity for meaningful goals.</p>
 		</div>
 	</footer>
 </div>

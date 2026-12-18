@@ -39,7 +39,7 @@
 </script>
 
 <svelte:head>
-	<title>Admin Console — DAYLIA</title>
+	<title>Admin Console — DAILYA</title>
 </svelte:head>
 
 <div class="space-y-6">

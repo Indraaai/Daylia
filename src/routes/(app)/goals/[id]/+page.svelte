@@ -47,7 +47,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.goal.title} — DAYLIA</title>
+	<title>{data.goal.title} — DAILYA</title>
 </svelte:head>
 
 <div class="space-y-6">

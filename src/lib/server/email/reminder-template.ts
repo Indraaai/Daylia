@@ -81,7 +81,7 @@ export function buildReminderEmailHtml(params: {
 			Ringkasan Progres Target
 		</h1>
 		<p style="margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#334155;">
-			Halo ${escapeHtml(userName)}, berikut adalah laporan ringkas progres target Anda di DAYLIA beserta daftar langkah yang perlu ditindaklanjuti.
+			Halo ${escapeHtml(userName)}, berikut adalah laporan ringkas progres target Anda di DAILYA beserta daftar langkah yang perlu ditindaklanjuti.
 		</p>
 
 		<!-- Structured Summary Table -->
@@ -143,7 +143,7 @@ export function buildReminderEmailHtml(params: {
 
 		<div style="margin-top:24px;">
 			<a href="${escapeHtml(goalUrl)}" style="display:inline-block;background-color:#0f172a;color:#ffffff;text-decoration:none;padding:10px 20px;border-radius:6px;font-size:13px;font-weight:600;">
-				Buka Target di DAYLIA
+				Buka Target di DAILYA
 			</a>
 		</div>
 	`;
@@ -154,7 +154,7 @@ export function buildReminderEmailHtml(params: {
 		subjectHeading: `Ringkasan Progres: ${goal.title}`,
 		bodyHtml,
 		footerNote:
-			'Email ini dikirim otomatis karena pengingat email aktif pada target Anda di DAYLIA.'
+			'Email ini dikirim otomatis karena pengingat email aktif pada target Anda di DAILYA.'
 	});
 }
 
@@ -173,7 +173,7 @@ export function buildReminderEmailText(params: {
 	const lines: string[] = [
 		`Halo ${userName},`,
 		'',
-		`Berikut ringkasan progres target Anda di DAYLIA:`,
+		`Berikut ringkasan progres target Anda di DAILYA:`,
 		`Target: ${goal.title}`,
 		...(goal.category ? [`Kategori: ${goal.category}`] : []),
 		`Tenggat Waktu: ${deadlineText}`,
@@ -190,6 +190,6 @@ export function buildReminderEmailText(params: {
 	}
 
 	lines.push(`Buka target: ${goalUrl}`);
-	lines.push('', 'Salam hangat,', 'Tim DAYLIA');
+	lines.push('', 'Salam hangat,', 'Tim DAILYA');
 	return lines.join('\n');
 }
